@@ -1956,6 +1956,7 @@
 
         <div class="cover-actions">
           <button type="button" class="px-btn green full" onclick="startSoloRun()"><span data-px="dog"></span> 拉著主人衝出街！</button>
+          <button type="button" class="px-btn red" onclick="openPvpLobby()"><span data-px="globe"></span> 真人 PvP</button>
           <button type="button" id="btnCoverLogin" class="px-btn blue" onclick="openAccountLoginModal()"><span data-px="paw"></span> 帳號登入</button>
           <button type="button" class="px-btn purple" onclick="openLeaderboardModal()"><span data-px="trophy"></span> 雲端排行</button>
           <button type="button" class="px-btn slate" onclick="openRulesModal()"><span data-px="book"></span> 圖鑑規則</button>
@@ -6477,12 +6478,13 @@
     function renderPvpDogPicker() {
       const box = document.getElementById('pvpDogPicker');
       box.innerHTML = '';
-      for (const d of PLAYER_DOGS) {
+      const pool = PLAYER_DOGS.concat(UNLOCKABLE_BOSS_DOGS.filter(b => isBossDogUnlocked(b.id)));
+      for (const d of pool) {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = `cover-dog-btn ${d.id === G.selectedDogId ? 'selected' : ''}`;
         btn.style.width = '64px';
-        btn.innerHTML = `<div class="dog-thumb" style="width:42px;height:42px;">${renderPortraitHtml(d.id, d.style, d.palette, d.name)}</div><span>${d.name}</span>`;
+        btn.innerHTML = `<div class="dog-thumb" style="width:42px;height:42px;">${renderPortraitHtml(d.id, d.style, d.palette, d.name)}</div><span style="max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${d.name}</span>`;
         btn.onclick = () => {
           SFX.click(); G.selectedDogId = d.id; G.records.dogId = d.id; saveRecords(G.records);
           renderPvpDogPicker();
