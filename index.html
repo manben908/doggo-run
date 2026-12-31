@@ -178,12 +178,13 @@
       justify-content: center;
       cursor: pointer;
     }
-    /* Cozy Home Pixel Room (Scenes 1-3) */
+    /* Cozy Home Pixel Room (Scenes 1-3): striped pixel wallpaper + baseboard + plank wood floor */
     .intro-stage.cozy-home {
       background-image:
-        repeating-conic-gradient(rgba(255,255,255,0.06) 0% 25%, transparent 0% 50%),
-        linear-gradient(180deg, #f7e2b8 0% 62%, #d9a066 62% 72%, #b87c3e 72% 100%);
-      background-size: 8px 8px, 100% 100%;
+        repeating-linear-gradient(90deg, rgba(217,160,102,0.14) 0 8px, transparent 8px 16px),
+        linear-gradient(180deg, #f7e6c4 0% 60%, #e6c490 60% 63%, #8f563b 63% 66%, #c88d52 66% 78%, #b5773c 78% 80%, #c88d52 80% 92%, #b5773c 92% 100%);
+      background-size: 16px 63%, 100% 100%;
+      background-repeat: repeat-x, no-repeat;
     }
     /* Serious Battle Mode (Scene 4!) */
     .intro-stage.serious-battle {
@@ -3659,26 +3660,136 @@
     function buildIntroSceneHtml(idx, frame) {
       const myDog = PLAYER_DOGS.find(d => d.id === G.selectedDogId) || PLAYER_DOGS[0];
       const f = frame % 2;
-      const homeWindow = `<svg width="64" height="52" viewBox="0 0 16 13" shape-rendering="crispEdges" style="position:absolute;top:16px;left:14%;"><rect x="0" y="0" width="16" height="13" fill="#733e39"/><rect x="2" y="2" width="12" height="9" fill="#8be9fd"/><rect x="7" y="2" width="2" height="9" fill="#733e39"/><rect x="2" y="6" width="12" height="2" fill="#733e39"/><rect x="3" y="3" width="3" height="2" fill="#ffffff"/></svg>`;
-      const homeRug = `<div style="position:absolute;bottom:14px;width:72%;height:18px;background-color:#e43b44;background-image:repeating-conic-gradient(#ff7777 0% 25%, #e43b44 0% 50%);background-size:8px 8px;border:3px solid #181425;"></div>`;
+
+      // Rich 16-bit Cozy Living Room Backdrop (Window+Curtains, Clock, Dog Portrait, Shelf, Sofa, Floor Lamp, Plant, Dog Bed, Door+Leash!)
+      const homeWindow = `<svg width="88" height="66" viewBox="0 0 22 17" shape-rendering="crispEdges" style="position:absolute;top:12px;left:5%;z-index:1;">
+        <!-- Curtain rod -->
+        <rect x="0" y="0" width="22" height="1" fill="#5c2d1f"/>
+        <!-- Window frame & bright sky with pixel sun/cloud -->
+        <rect x="2" y="1" width="18" height="13" fill="#733e39"/>
+        <rect x="4" y="3" width="14" height="9" fill="#8be9fd"/>
+        <rect x="13" y="4" width="3" height="3" fill="#fee761"/>
+        <rect x="5" y="5" width="4" height="2" fill="#ffffff"/>
+        <rect x="10" y="3" width="2" height="9" fill="#733e39"/>
+        <rect x="4" y="7" width="14" height="2" fill="#733e39"/>
+        <!-- Tied-back cozy curtains -->
+        <rect x="1" y="1" width="3" height="13" fill="#e43b44"/>
+        <rect x="2" y="1" width="1" height="13" fill="#ff7777"/>
+        <rect x="18" y="1" width="3" height="13" fill="#e43b44"/>
+        <rect x="19" y="1" width="1" height="13" fill="#ff7777"/>
+        <!-- Window sill & mini potted succulent -->
+        <rect x="1" y="14" width="20" height="2" fill="#8f563b"/>
+        <rect x="9" y="11" width="4" height="3" fill="#c86d22"/>
+        <rect x="10" y="9" width="2" height="2" fill="#38b764"/>
+      </svg>`;
+
+      const wallClock = `<svg width="30" height="30" viewBox="0 0 10 10" shape-rendering="crispEdges" style="position:absolute;top:14px;left:34%;z-index:1;">
+        <rect x="2" y="0" width="6" height="10" fill="#733e39"/><rect x="0" y="2" width="10" height="6" fill="#733e39"/>
+        <rect x="1" y="1" width="8" height="8" fill="#733e39"/><rect x="2" y="2" width="6" height="6" fill="#fff4e0"/>
+        <rect x="4" y="2" width="1" height="3" fill="#181425"/>
+        <rect x="${f === 0 ? 5 : 4}" y="${f === 0 ? 4 : 5}" width="${f === 0 ? 2 : 1}" height="${f === 0 ? 1 : 2}" fill="#e43b44"/>
+      </svg>`;
+
+      const dogFrame = `<svg width="42" height="34" viewBox="0 0 14 11" shape-rendering="crispEdges" style="position:absolute;top:14px;left:47%;z-index:1;">
+        <rect x="0" y="0" width="14" height="11" fill="#8f563b"/>
+        <rect x="1" y="1" width="12" height="9" fill="#fee761"/>
+        <rect x="2" y="2" width="10" height="7" fill="#c8f0ff"/>
+        <!-- Mini pixel dog face inside frame -->
+        <rect x="4" y="3" width="2" height="2" fill="#b5651d"/><rect x="8" y="3" width="2" height="2" fill="#b5651d"/>
+        <rect x="4" y="4" width="6" height="4" fill="#e89a3c"/><rect x="5" y="6" width="4" height="2" fill="#fff4e0"/>
+        <rect x="5" y="5" width="1" height="1" fill="#181425"/><rect x="8" y="5" width="1" height="1" fill="#181425"/>
+      </svg>`;
+
+      const wallShelf = `<svg width="58" height="30" viewBox="0 0 18 10" shape-rendering="crispEdges" style="position:absolute;top:24px;right:20%;z-index:1;">
+        <!-- Books & dog treat jar -->
+        <rect x="1" y="2" width="2" height="5" fill="#e43b44"/>
+        <rect x="3" y="3" width="2" height="4" fill="#0095e9"/>
+        <rect x="5" y="1" width="2" height="6" fill="#38b764"/>
+        <rect x="9" y="2" width="4" height="5" fill="#c8f0ff"/>
+        <rect x="10" y="3" width="2" height="3" fill="#c86d22"/>
+        <rect x="9" y="1" width="4" height="1" fill="#e43b44"/>
+        <rect x="14" y="3" width="3" height="4" fill="#fee761"/>
+        <!-- Wooden shelf plank -->
+        <rect x="0" y="7" width="18" height="2" fill="#733e39"/>
+        <rect x="2" y="9" width="2" height="1" fill="#5c2d1f"/>
+        <rect x="14" y="9" width="2" height="1" fill="#5c2d1f"/>
+      </svg>`;
+
+      const cozySofa = `<svg width="108" height="58" viewBox="0 0 28 15" shape-rendering="crispEdges" style="position:absolute;bottom:28%;left:8%;z-index:1;">
+        <!-- Sofa backrest -->
+        <rect x="2" y="2" width="24" height="7" fill="#38b764"/>
+        <rect x="3" y="1" width="22" height="2" fill="#63c74d"/>
+        <!-- Throw pillows -->
+        <rect x="4" y="4" width="4" height="4" fill="#fee761"/>
+        <rect x="20" y="4" width="4" height="4" fill="#ff7777"/>
+        <!-- Armrests & seat cushion -->
+        <rect x="0" y="6" width="4" height="7" fill="#257179"/>
+        <rect x="24" y="6" width="4" height="7" fill="#257179"/>
+        <rect x="4" y="8" width="20" height="4" fill="#63c74d"/>
+        <rect x="4" y="11" width="20" height="2" fill="#257179"/>
+        <!-- Wooden legs -->
+        <rect x="2" y="13" width="2" height="2" fill="#5c2d1f"/>
+        <rect x="24" y="13" width="2" height="2" fill="#5c2d1f"/>
+      </svg>`;
+
+      const floorLamp = `<svg width="26" height="74" viewBox="0 0 10 28" shape-rendering="crispEdges" style="position:absolute;bottom:28%;left:1%;z-index:1;">
+        <rect x="2" y="1" width="6" height="5" fill="#feae34"/>
+        <rect x="1" y="5" width="8" height="2" fill="#fee761"/>
+        <rect x="3" y="7" width="4" height="2" fill="#fff4e0" opacity="${f === 0 ? '0.6' : '0.35'}"/>
+        <rect x="4" y="7" width="2" height="19" fill="#5c2d1f"/>
+        <rect x="2" y="26" width="6" height="2" fill="#733e39"/>
+      </svg>`;
+
+      const pottedPlant = `<svg width="36" height="56" viewBox="0 0 12 18" shape-rendering="crispEdges" style="position:absolute;bottom:28%;right:21%;z-index:1;">
+        <rect x="5" y="1" width="2" height="5" fill="#38b764"/>
+        <rect x="2" y="3" width="3" height="4" fill="#63c74d"/>
+        <rect x="7" y="4" width="4" height="3" fill="#257179"/>
+        <rect x="4" y="6" width="4" height="5" fill="#38b764"/>
+        <rect x="3" y="11" width="6" height="2" fill="#d77643"/>
+        <rect x="4" y="13" width="4" height="5" fill="#b85a2a"/>
+      </svg>`;
+
+      const dogBed = `<svg width="56" height="24" viewBox="0 0 18 8" shape-rendering="crispEdges" style="position:absolute;bottom:26%;left:45%;z-index:1;">
+        <rect x="1" y="2" width="16" height="5" fill="#0095e9"/>
+        <rect x="0" y="3" width="18" height="4" fill="#124e89"/>
+        <rect x="3" y="1" width="12" height="4" fill="#fee761"/>
+        <rect x="4" y="2" width="10" height="2" fill="#fff4e0"/>
+      </svg>`;
+
+      const frontDoor = `<svg width="58" height="110" viewBox="0 0 16 30" shape-rendering="crispEdges" style="position:absolute;bottom:28%;right:2%;z-index:1;">
+        <!-- Door frame & wooden door -->
+        <rect x="0" y="0" width="16" height="30" fill="#5c2d1f"/>
+        <rect x="2" y="2" width="12" height="28" fill="#8f563b"/>
+        <rect x="4" y="4" width="8" height="9" fill="#733e39"/>
+        <rect x="4" y="16" width="8" height="10" fill="#733e39"/>
+        <!-- Gold doorknob -->
+        <rect x="3" y="14" width="2" height="2" fill="#fee761"/>
+        <!-- Red Leash hanging on wall hook beside door (foreshadowing!) -->
+        <rect x="1" y="9" width="2" height="2" fill="#c0cbdc"/>
+        <rect x="1" y="11" width="2" height="6" fill="#e43b44"/>
+        <rect x="0" y="16" width="3" height="2" fill="#e43b44"/>
+      </svg>`;
+
+      const homeRug = `<div style="position:absolute;bottom:10px;width:76%;height:20px;background-color:#e43b44;background-image:repeating-conic-gradient(#ff7777 0% 25%, #e43b44 0% 50%);background-size:8px 8px;border:3px solid #181425;z-index:2;"></div>`;
+      const cozyRoomBg = `${homeWindow}${wallClock}${dogFrame}${wallShelf}${floorLamp}${cozySofa}${dogBed}${pottedPlant}${frontDoor}${homeRug}`;
 
       if (idx === 0) {
         // Scene 1: Cozy home petting — NO leash, FACE-TO-FACE!
         const heart = `<div style="position:absolute;bottom:${f === 0 ? 112 : 122}px;font-size:26px;z-index:4;">${pxIcon('heart')}</div>`;
-        return `${homeWindow}${homeRug}${heart}
-          <div style="position:relative;z-index:3;display:flex;align-items:flex-end;gap:0;margin-bottom:20px;">
-            <div style="width:94px;height:94px;margin-right:-10px;">${buildOwnerSvg('pet', f)}</div>
-            <div style="width:68px;height:60px;transform:scaleX(-1);">${buildPoseDogSvg(myDog.palette, 'sit', f)}</div>
+        return `${cozyRoomBg}${heart}
+          <div style="position:relative;z-index:3;display:flex;align-items:flex-end;gap:0;margin-bottom:18px;">
+            <div style="width:94px;height:94px;margin-right:-10px;">${buildOwnerSvg('pet', f, false)}</div>
+            <div style="width:68px;height:60px;transform:scaleX(-1);">${buildPoseDogSvg(myDog.palette, 'sit', f, myDog.style, false)}</div>
           </div>`;
       }
 
       if (idx === 1) {
         // Scene 2: Eating delicious kibble happily!
         const bowl = `<svg width="46" height="28" viewBox="0 0 14 9" shape-rendering="crispEdges"><rect x="3" y="1" width="8" height="3" fill="#8f563b"/><rect x="5" y="0" width="4" height="2" fill="#c86d22"/><rect x="1" y="4" width="12" height="4" fill="#0095e9"/><rect x="0" y="7" width="14" height="2" fill="#124e89"/></svg>`;
-        const note = `<div style="position:absolute;bottom:${f === 0 ? 96 : 108}px;right:34%;font-size:18px;color:#fee761;font-weight:900;text-shadow:2px 2px 0 #181425;">${f === 0 ? `${pxIcon('bone')} ${pxIcon('music')}` : `${pxIcon('star')} 哢嚓!`}</div>`;
-        return `${homeWindow}${homeRug}${note}
-          <div style="position:relative;z-index:3;display:flex;align-items:flex-end;gap:2px;margin-bottom:20px;">
-            <div style="width:78px;height:66px;">${buildPoseDogSvg(myDog.palette, 'sniff', f)}</div>
+        const note = `<div style="position:absolute;bottom:${f === 0 ? 96 : 108}px;right:34%;font-size:18px;color:#fee761;font-weight:900;text-shadow:2px 2px 0 #181425;z-index:4;">${f === 0 ? `${pxIcon('bone')} ${pxIcon('music')}` : `${pxIcon('star')} 哢嚓!`}</div>`;
+        return `${cozyRoomBg}${note}
+          <div style="position:relative;z-index:3;display:flex;align-items:flex-end;gap:2px;margin-bottom:18px;">
+            <div style="width:78px;height:66px;">${buildPoseDogSvg(myDog.palette, 'sniff', f, myDog.style, false)}</div>
             <div style="margin-bottom:2px;">${bowl}</div>
           </div>`;
       }
@@ -3687,20 +3798,20 @@
         // Scene 3: Playing with ball, frisbee & bone toys!
         const ball = `<svg width="24" height="24" viewBox="0 0 6 6" shape-rendering="crispEdges"><rect x="1" y="0" width="4" height="6" fill="#a7f070"/><rect x="0" y="1" width="6" height="4" fill="#a7f070"/><rect x="1" y="2" width="4" height="1" fill="#fff"/></svg>`;
         const bone = `<svg width="34" height="16" viewBox="0 0 12 6" shape-rendering="crispEdges"><rect x="1" y="0" width="2" height="6" fill="#fff4e0"/><rect x="9" y="0" width="2" height="6" fill="#fff4e0"/><rect x="2" y="2" width="8" height="2" fill="#fff4e0"/></svg>`;
-        return `${homeWindow}${homeRug}
-          <div style="position:relative;z-index:3;display:flex;align-items:flex-end;gap:14px;margin-bottom:20px;">
+        return `${cozyRoomBg}
+          <div style="position:relative;z-index:3;display:flex;align-items:flex-end;gap:14px;margin-bottom:18px;">
             <div style="margin-bottom:6px;">${bone}</div>
-            <div style="width:76px;height:66px;transform:translateY(${f === 0 ? 0 : -10}px);">${buildPoseDogSvg(myDog.palette, 'run', f)}</div>
+            <div style="width:76px;height:66px;transform:translateY(${f === 0 ? 0 : -10}px);">${buildPoseDogSvg(myDog.palette, 'run', f, myDog.style, false)}</div>
             <div style="transform:translateY(${f === 0 ? -18 : -4}px);">${ball}</div>
           </div>`;
       }
 
       // Scene 4: SERIOUS BATTLE MODE! Fire aura + Dragging flying owner out the door!
-      const fireBadge = `<div style="position:absolute;top:14px;left:50%;transform:translateX(-50%);background:#181425;border:3px solid #fee761;color:#fee761;padding:4px 12px;font-family:var(--px-font);font-size:11px;box-shadow:0 4px 0 #000;z-index:5;">🔥 BATTLE TIME! 🔥</div>`;
+      const fireBadge = `<div style="position:absolute;top:14px;left:50%;transform:translateX(-50%);background:#181425;border:3px solid #fee761;color:#fee761;padding:4px 12px;font-family:var(--px-font);font-size:11px;box-shadow:0 4px 0 #000;z-index:5;display:flex;align-items:center;gap:6px;">${pxIcon('fire')} BATTLE TIME! ${pxIcon('fire')}</div>`;
       return `${fireBadge}
         <div style="position:relative;z-index:3;display:flex;align-items:flex-end;margin-bottom:24px;transform:translateX(${f === 0 ? -4 : 6}px);">
-          <div class="owner-wrap flying" style="width:128px;height:74px;margin-bottom:18px;">${buildOwnerSvg('fly')}</div>
-          <div style="width:80px;height:68px;">${buildPoseDogSvg(myDog.palette, 'bark', f)}</div>
+          <div class="owner-wrap flying" style="width:128px;height:74px;margin-bottom:18px;">${buildOwnerSvg('fly', f, false)}</div>
+          <div style="width:80px;height:68px;">${buildPoseDogSvg(myDog.palette, 'bark', f, myDog.style, false)}</div>
         </div>`;
     }
 
