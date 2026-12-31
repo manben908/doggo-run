@@ -578,6 +578,8 @@
       background: #262b44;
       border: 2px solid var(--cream);
       padding: 3px 6px;
+      white-space: nowrap;
+      flex: 0 0 auto;
     }
     .round-pips { display: inline-flex; gap: 3px; }
     .r-pip { width: 8px; height: 8px; border: 2px solid var(--ink); background: #5a6988; }
@@ -1350,8 +1352,34 @@
     }
     .board-action-row .px-btn.green { font-size: 19px; }
     @media (max-width: 430px) {
-      .board-action-row .px-btn { min-height: 44px; font-size: 15px; padding: 8px 6px; }
-      .board-action-row .px-btn.green { font-size: 17px; }
+      .board-action-row .px-btn { min-height: 38px; font-size: 14px; padding: 6px 6px; }
+      .board-action-row .px-btn.green { font-size: 16px; }
+      .card-slot { height: clamp(50px, 8.2dvh, 72px); }
+    }
+
+    /* Multi-Tier Hint Card Back (Either/Or & Probability %) */
+    .pcard.c-HINT {
+      background-color: #262b44;
+      background-image: repeating-conic-gradient(#303757 0% 25%, #262b44 0% 50%);
+      background-size: 8px 8px;
+      color: var(--gold-light);
+      gap: 2px;
+    }
+    .hint-dots { display: flex; align-items: center; justify-content: center; gap: 4px; }
+    .hint-chip {
+      width: 18px; height: 18px; border: 2px solid var(--ink);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .hint-chip.c-R { background: var(--red); }
+    .hint-chip.c-B { background: var(--blue); }
+    .hint-chip.c-G { background: var(--green); }
+    .hint-chip.c-WIN { background: var(--gold-light); }
+    .hint-chip.c-DRAW { background: #e4edf7; }
+    .hint-pct {
+      font-family: var(--px-font);
+      font-size: 10px;
+      color: var(--gold-light);
+      text-shadow: 1px 1px 0 var(--ink);
     }
 
     /* Mystery silhouette for unbeaten BOSSes in Codex */
@@ -2212,9 +2240,9 @@
       {
         id: 1, name: '街景', badge: '1.街景', cssClass: 'stage-1', defaultLv: 1,
         minions: [
-          { id: 'm1_1', name: '巷口小土狗', style: 'puppy', aiTier: 1, rookieRevealSlot: 0, kmWin: 0.4, kmLose: 0.2, palette: { fur: '#d9a066', light: '#f7e5cf', ear: '#8f563b', blush: '#ff9eb0', collar: '#38b764' }, intro: '呀！手滑跌咗左路張牌出嚟…唔好偷睇呀！' },
-          { id: 'm1_2', name: '便當店吉娃娃', style: 'chihuahua', aiTier: 1, favoriteColor: 'G', kmWin: 0.4, kmLose: 0.2, palette: { fur: '#e8c182', light: '#fff4e0', ear: '#b87c3e', blush: '#ff8da1', collar: '#feae34' }, intro: '我最鍾意追住綠色網球跑！' },
-          { id: 'm1_3', name: '看門阿黃', style: 'shiba', aiTier: 1, favoriteColor: 'B', kmWin: 0.5, kmLose: 0.2, palette: { fur: '#e39836', light: '#fff2d6', ear: '#9e5716', blush: '#ff9eb0', collar: '#0095e9' }, intro: '接藍色飛盤係我強項！接招！' }
+          { id: 'm1_1', name: '巷口小土狗', style: 'puppy', aiTier: 1, hintMode: 'exact', hintSlot: 0, kmWin: 0.4, kmLose: 0.2, palette: { fur: '#d9a066', light: '#f7e5cf', ear: '#8f563b', blush: '#ff9eb0', collar: '#38b764' }, intro: '呀！手滑跌咗左路張牌出嚟…唔好偷睇呀！' },
+          { id: 'm1_2', name: '便當店吉娃娃', style: 'chihuahua', aiTier: 1, favoriteColor: 'G', hintMode: 'eitherOr', hintSlot: 1, kmWin: 0.4, kmLose: 0.2, palette: { fur: '#e8c182', light: '#fff4e0', ear: '#b87c3e', blush: '#ff8da1', collar: '#feae34' }, intro: '我中路好似係呢兩隻色之一，你估吓啦！' },
+          { id: 'm1_3', name: '看門阿黃', style: 'shiba', aiTier: 1, favoriteColor: 'B', hintMode: 'prob', hintSlot: 2, kmWin: 0.5, kmLose: 0.2, palette: { fur: '#e39836', light: '#fff2d6', ear: '#9e5716', blush: '#ff9eb0', collar: '#0095e9' }, intro: '聞到我右路有幾成機率係咩色未？接招！' }
         ],
         boss: {
           id: 'boss_street', name: '流浪狗大佬', title: '街景 BOSS', style: 'boss_street', aiTier: 2, rookieRevealRound1: true, kmWin: 1.2, kmLose: 0.5,
@@ -4527,7 +4555,7 @@
       clearBossTimers();
       G.currentEnemy = enemy;
       G.isBossBattle = isBoss;
-      G.matchBuffs = { treatActive: false, leashActive: false, peekedSlots: {}, huskyUsed: false };
+      G.matchBuffs = { treatActive: false, leashActive: false, peekedSlots: {}, slotHints: {}, huskyUsed: false };
       G.bossState.undeadUsed = false;
       G.bossState.thirdEyeUsed = false;
       G.bossState.catSpecial = { usedWin: false, usedDraw: false };
@@ -4582,11 +4610,27 @@
       else afterIntro();
     }
 
+    function buildSlotHintForCard(realCard, mode) {
+      const colors = ['R', 'B', 'G'];
+      if (mode === 'eitherOr') {
+        const others = colors.filter(c => c !== realCard);
+        const decoy = others[Math.floor(Math.random() * others.length)];
+        const pair = Math.random() < 0.5 ? [realCard, decoy] : [decoy, realCard];
+        return { type: 'eitherOr', choices: pair };
+      }
+      // Probability hint: 75% chance reports realCard with 70–85% confidence; 25% decoy with 60–70%
+      const isTrue = Math.random() < 0.75;
+      const shownCard = isTrue ? realCard : colors.filter(c => c !== realCard)[Math.floor(Math.random() * 2)];
+      const pct = isTrue ? (70 + Math.floor(Math.random() * 4) * 5) : (60 + Math.floor(Math.random() * 3) * 5);
+      return { type: 'prob', card: shownCard, pct };
+    }
+
     function prelockSoloAiForCurrentTurn() {
       if (G.mode !== 'solo' || !G.match) return;
       const m = G.match;
       const enemy = G.currentEnemy;
       G.matchBuffs.peekedSlots = {}; // Reset peeked slots on new round
+      G.matchBuffs.slotHints = {};   // Reset multi-tier hints on new round
       if (m.suddenDeath) {
         m.seats[1].committed = [chooseAiSuddenDeath()];
       } else if (m.seats[1].catChaos) {
@@ -4596,12 +4640,20 @@
       } else {
         m.seats[1].committed = chooseAiPlay(m.seats[1].deck, m.seats[0].deck, enemy ? enemy.aiTier : 2, m.round, m.seats[1].roundWins, m.seats[0].roundWins);
       }
-      // Stage 1 Beginner Onboarding: clumsy puppy slips & shows Left card!
-      if (!m.suddenDeath && enemy) {
-        if (enemy.rookieRevealSlot !== undefined) {
-          G.matchBuffs.peekedSlots[enemy.rookieRevealSlot] = true;
+      // Multi-Tier Tactical Hints: Exact Reveal / Either-Or / Probability %!
+      if (!m.suddenDeath && enemy && m.seats[1].committed && !enemy.catChaos) {
+        if (enemy.hintMode === 'exact') {
+          G.matchBuffs.peekedSlots[enemy.hintSlot ?? 0] = true;
+        } else if (enemy.hintMode === 'eitherOr' || enemy.hintMode === 'prob') {
+          const sIdx = enemy.hintSlot ?? Math.floor(Math.random() * 3);
+          G.matchBuffs.slotHints[sIdx] = buildSlotHintForCard(m.seats[1].committed[sIdx], enemy.hintMode);
         } else if (enemy.rookieRevealRound1 && m.round === 1) {
           G.matchBuffs.peekedSlots[0] = true;
+        } else if (!G.isBossBattle && Math.random() < 0.55) {
+          // Later stages' minions: 55% chance your dog's keen nose senses an Either-Or or Probability % hint!
+          const sIdx = Math.floor(Math.random() * 3);
+          const mode = Math.random() < 0.5 ? 'eitherOr' : 'prob';
+          G.matchBuffs.slotHints[sIdx] = buildSlotHintForCard(m.seats[1].committed[sIdx], mode);
         }
       }
     }
@@ -4782,6 +4834,29 @@
       `;
     }
 
+    function hintCardHtml(hint) {
+      if (!hint) return cardHtml('BACK');
+      if (hint.type === 'eitherOr') {
+        const [a, b] = hint.choices;
+        return `<div class="pcard c-HINT">
+          <div class="hint-dots">
+            <span class="hint-chip c-${a}">${pxIcon(CARD_META[a].iconKey)}</span>
+            <span style="font-size:10px;font-weight:900;color:#fff;">或</span>
+            <span class="hint-chip c-${b}">${pxIcon(CARD_META[b].iconKey)}</span>
+          </div>
+          <div class="pcard-lbl" style="font-size:10px;">嗅覺感應</div>
+        </div>`;
+      }
+      const c = hint.card;
+      return `<div class="pcard c-HINT">
+        <div class="hint-dots">
+          <span class="hint-chip c-${c}">${pxIcon(CARD_META[c].iconKey)}</span>
+          <span class="hint-pct">${hint.pct}%</span>
+        </div>
+        <div class="pcard-lbl" style="font-size:10px;">機率推測</div>
+      </div>`;
+    }
+
     function cardHtml(code) {
       if (!code) return '';
       if (code === 'BACK') return `<div class="pcard c-BACK"><div class="pcard-ico">${pxIcon('paw')}</div><div class="pcard-lbl">已鎖定</div></div>`;
@@ -4812,15 +4887,20 @@
         grid.innerHTML = [0, 1, 2].map(i => {
           const myCard = me.committed ? me.committed[i] : G.placedSlots[i];
           const isPeeked = G.mode === 'solo' && G.matchBuffs.peekedSlots[i] && opp.committed;
-          const enemyCard = (G.revealing && m.lastReveal && m.lastReveal.revealedCount > i)
+          const slotHint = G.mode === 'solo' && !isPeeked && G.matchBuffs.slotHints && G.matchBuffs.slotHints[i] && opp.committed ? G.matchBuffs.slotHints[i] : null;
+          const isRevealed = G.revealing && m.lastReveal && m.lastReveal.revealedCount > i;
+          const enemyCard = isRevealed
             ? m.lastReveal.oppCards[i]
             : (isPeeked ? opp.committed[i] : (opp.committed ? 'BACK' : null));
-          const vsCls = (G.revealing && m.lastReveal && m.lastReveal.revealedCount > i) ? m.lastReveal.pairClasses[i] : '';
-          const vsTxt = (G.revealing && m.lastReveal && m.lastReveal.revealedCount > i) ? m.lastReveal.pairLabels[i] : (isPeeked ? `${pxIcon('eye')} 已透視` : 'VS');
+          const enemyInnerHtml = (!isRevealed && !isPeeked && slotHint) ? hintCardHtml(slotHint) : cardHtml(enemyCard);
+          const vsCls = isRevealed ? m.lastReveal.pairClasses[i] : '';
+          const vsTxt = isRevealed
+            ? m.lastReveal.pairLabels[i]
+            : (isPeeked ? `${pxIcon('eye')} 已透視` : (slotHint ? `${pxIcon('paw')} 提示` : 'VS'));
           const isTarget = !isLocked && nextEmpty === i;
           return `<div class="lane">
             <div class="lane-label">${labels[i]}</div>
-            <div id="eSlot${i}" class="card-slot enemy-slot ${enemyCard ? 'filled' : ''} ${isPeeked ? 'peeked' : ''}">${cardHtml(enemyCard)}</div>
+            <div id="eSlot${i}" class="card-slot enemy-slot ${enemyCard ? 'filled' : ''} ${(isPeeked || slotHint) ? 'peeked' : ''}">${enemyInnerHtml}</div>
             <div id="vsPill${i}" class="clash-vs-pill ${vsCls}">${vsTxt}</div>
             <div id="pSlot${i}" class="card-slot ${myCard ? 'filled' : ''} ${isTarget ? 'next-target' : ''}" onclick="removePlacedSlot(${i})">${cardHtml(myCard)}</div>
           </div>`;
