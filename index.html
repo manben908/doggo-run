@@ -831,7 +831,7 @@
       pointer-events: none;
       flex: 0 0 auto;
     }
-    .owner-wrap svg { width: 100%; height: 100%; filter: drop-shadow(0 3px 0 rgba(0,0,0,0.5)); }
+    .owner-wrap svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 3px 0 rgba(0,0,0,0.5)); }
     .owner-wrap.flying {
       width: 92px;
       height: 54px;
@@ -872,6 +872,7 @@
     }
     .dog-sprite-wrap.player-ground svg,
     .dog-sprite-wrap.enemy-ground svg {
+      overflow: visible;
       filter: drop-shadow(0 3px 0 rgba(0,0,0,0.5));
     }
 
@@ -2613,17 +2614,46 @@
     }
 
     function buildRoundHelmetOverlay(cx, cy, r) {
-      const collarW = (r * 1.25).toFixed(1);
-      const collarX = (cx - r * 0.625).toFixed(1);
-      const collarY = (cy + r - 1.1).toFixed(1);
-      const gx = (cx - r * 0.48).toFixed(1);
-      const gy = (cy - r * 0.52).toFixed(1);
-      return `<g shape-rendering="auto">
-        <circle cx="${cx}" cy="${cy}" r="${r}" fill="rgba(168,238,255,0.22)" stroke="#8be9fd" stroke-width="1.15"/>
-        <circle cx="${cx}" cy="${cy}" r="${(r - 0.7).toFixed(1)}" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="0.5"/>
-        <ellipse cx="${gx}" cy="${gy}" rx="${(r * 0.24).toFixed(1)}" ry="${(r * 0.14).toFixed(1)}" transform="rotate(-28 ${gx} ${gy})" fill="#ffffff" opacity="0.82"/>
-        <rect x="${collarX}" y="${collarY}" width="${collarW}" height="1.6" rx="0.6" fill="#c0cbdc" stroke="#262b44" stroke-width="0.45"/>
-      </g>`;
+      // 100% pure 16-bit stepped pixel circle helmet (crispEdges <rect> only, slightly larger!)
+      const R = Math.round(r + 1.2);
+      const icx = Math.round(cx), icy = Math.round(cy);
+      let fillRects = '', rimRects = '';
+      for (let dy = -R; dy <= R; dy++) {
+        const y = icy + dy;
+        let minX = null, maxX = null;
+        for (let dx = -R; dx <= R; dx++) {
+          const dist = Math.hypot(dx, dy);
+          if (dist <= R + 0.25) {
+            if (minX === null) minX = dx;
+            maxX = dx;
+          }
+        }
+        if (minX === null) continue;
+        const rowW = maxX - minX + 1;
+        // Translucent cyan pixel glass interior
+        fillRects += `<rect x="${icx + minX}" y="${y}" width="${rowW}" height="1" fill="#8be9fd" fill-opacity="0.24"/>`;
+        // Crisp 1px stepped pixel rim
+        if (dy === -R || dy === R) {
+          rimRects += `<rect x="${icx + minX}" y="${y}" width="${rowW}" height="1" fill="#8be9fd"/>`;
+        } else {
+          const rimThick = Math.abs(dy) >= R - 1 ? 2 : 1;
+          rimRects += `<rect x="${icx + minX}" y="${y}" width="${rimThick}" height="1" fill="#8be9fd"/>`;
+          rimRects += `<rect x="${icx + maxX - rimThick + 1}" y="${y}" width="${rimThick}" height="1" fill="#8be9fd"/>`;
+        }
+      }
+      // Crisp pixel glass highlight (upper-left reflection)
+      const hx = icx - Math.floor(R * 0.55);
+      const hy = icy - Math.floor(R * 0.55);
+      const glint = `<rect x="${hx + 1}" y="${hy}" width="2" height="1" fill="#ffffff" fill-opacity="0.9"/>`
+        + `<rect x="${hx}" y="${hy + 1}" width="1" height="2" fill="#ffffff" fill-opacity="0.85"/>`;
+      // Crisp pixel silver space collar at bottom of dome
+      const cw = Math.max(6, Math.round(R * 1.25));
+      const cx0 = icx - Math.floor(cw / 2);
+      const cy0 = icy + R - 1;
+      const collar = `<rect x="${cx0}" y="${cy0}" width="${cw}" height="2" fill="#c0cbdc"/>`
+        + `<rect x="${cx0}" y="${cy0 + 1}" width="${cw}" height="1" fill="#5a6988"/>`
+        + `<rect x="${icx}" y="${cy0}" width="1" height="1" fill="#feae34"/>`;
+      return `<g shape-rendering="crispEdges">${fillRects}${rimRects}${glint}${collar}</g>`;
     }
 
     function buildPoseDogSvg(palette, pose = 'sit', frame = 0, breedStyle = 'shiba', forceHelmet = null) {
