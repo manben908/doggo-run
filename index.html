@@ -4520,11 +4520,73 @@
           <div class="amb-mover rtl" style="top:34%;--dur:4.2s;--delay:0s;">${sandGust}</div>
           <div class="amb-mover rtl" style="top:58%;--dur:5.0s;--delay:-2.2s;">${sandGust}</div>`;
       }
-      // 7. 宇宙：土星環行星 + UFO 飛碟 + 像素流星
-      const saturn = `<svg width="46" height="34" viewBox="0 0 18 14" shape-rendering="crispEdges"><rect x="5" y="3" width="8" height="8" fill="#b55088"/><rect x="1" y="6" width="16" height="2" fill="#fee761"/></svg>`;
+      // 7. 宇宙：旋轉像素銀河系 + 吸積盤黑洞 + 土星環 + 月球基地旗幟 + UFO + 像素流星
+      const galaxy = `<svg width="86" height="44" viewBox="0 0 32 16" shape-rendering="crispEdges">
+        <!-- Outer spiral arms -->
+        <rect x="2" y="10" width="5" height="2" fill="#5b2c8f"/>
+        <rect x="5" y="8" width="6" height="2" fill="#7b2cbf"/>
+        <rect x="8" y="6" width="6" height="2" fill="#b55088"/>
+        <rect x="25" y="4" width="5" height="2" fill="#5b2c8f"/>
+        <rect x="21" y="6" width="6" height="2" fill="#7b2cbf"/>
+        <rect x="18" y="8" width="6" height="2" fill="#b55088"/>
+        <!-- Inner glowing cyan/pink arms -->
+        <rect x="7" y="11" width="7" height="2" fill="#0095e9"/>
+        <rect x="12" y="9" width="8" height="2" fill="#63c7ff"/>
+        <rect x="18" y="3" width="7" height="2" fill="#0095e9"/>
+        <rect x="12" y="5" width="8" height="2" fill="#63c7ff"/>
+        <!-- Bright galactic core -->
+        <rect x="12" y="6" width="8" height="4" fill="#ff9eb0"/>
+        <rect x="14" y="7" width="4" height="2" fill="#fff4e0" class="px-type-blink"/>
+        <!-- Star sparkles -->
+        <rect x="1" y="7" width="1" height="1" fill="#fee761"/>
+        <rect x="10" y="3" width="1" height="1" fill="#ffffff"/>
+        <rect x="29" y="8" width="1" height="1" fill="#63c7ff"/>
+        <rect x="22" y="12" width="1" height="1" fill="#fee761"/>
+      </svg>`;
+      const blackHole = `<svg width="64" height="46" viewBox="0 0 24 18" shape-rendering="crispEdges">
+        <!-- Gravitational lensing halo (top & bottom arcs) -->
+        <rect x="8" y="2" width="8" height="1" fill="#f77622"/>
+        <rect x="6" y="3" width="12" height="1" fill="#fee761"/>
+        <rect x="8" y="14" width="8" height="1" fill="#b55088"/>
+        <rect x="6" y="13" width="12" height="1" fill="#f77622"/>
+        <!-- Outer accretion disk -->
+        <rect x="1" y="8" width="22" height="2" fill="#b82514"/>
+        <rect x="2" y="7" width="20" height="3" fill="#f77622"/>
+        <rect x="4" y="8" width="16" height="1" fill="#fee761" class="px-type-blink"/>
+        <!-- Event horizon pure black void -->
+        <rect x="8" y="4" width="8" height="9" fill="#05040c"/>
+        <rect x="7" y="5" width="10" height="7" fill="#05040c"/>
+        <!-- Foreground accretion streak crossing the void -->
+        <rect x="3" y="9" width="18" height="1" fill="#fff4e0" class="px-type-blink"/>
+        <rect x="5" y="10" width="14" height="1" fill="#feae34"/>
+        <!-- Orbiting pixel debris -->
+        <rect x="2" y="5" width="1" height="1" fill="#63c7ff"/>
+        <rect x="21" y="12" width="1" height="1" fill="#fee761"/>
+      </svg>`;
+      const saturn = `<svg width="50" height="34" viewBox="0 0 20 14" shape-rendering="crispEdges">
+        <rect x="6" y="3" width="8" height="8" fill="#b55088"/>
+        <rect x="7" y="4" width="6" height="2" fill="#e86a92"/>
+        <rect x="7" y="8" width="6" height="2" fill="#7b2cbf"/>
+        <rect x="1" y="6" width="18" height="2" fill="#fee761"/>
+        <rect x="3" y="7" width="14" height="1" fill="#feae34"/>
+      </svg>`;
+      const moonFlag = `<svg width="24" height="32" viewBox="0 0 12 16" shape-rendering="crispEdges">
+        <rect x="2" y="2" width="1" height="13" fill="#c0cbdc"/>
+        <rect x="3" y="2" width="8" height="6" fill="#0095e9"/>
+        <rect x="5" y="4" width="3" height="3" fill="#fee761"/>
+        <rect x="4" y="3" width="1" height="1" fill="#fee761"/>
+        <rect x="6" y="3" width="1" height="1" fill="#fee761"/>
+        <rect x="8" y="3" width="1" height="1" fill="#fee761"/>
+        <rect x="0" y="14" width="6" height="2" fill="#5a6988"/>
+      </svg>`;
       const ufo = `<svg width="34" height="18" viewBox="0 0 14 8" shape-rendering="crispEdges"><rect x="4" y="1" width="6" height="3" fill="#63c7ff"/><rect x="1" y="4" width="12" height="2" fill="#c0cbdc"/><rect x="3" y="6" width="2" height="1" fill="#a7f070"/><rect x="6" y="6" width="2" height="1" fill="#fee761"/><rect x="9" y="6" width="2" height="1" fill="#a7f070"/></svg>`;
-      return `<div style="position:absolute;top:8px;left:12%;">${saturn}</div>
-        <div class="amb-mover float" style="top:20%;--dur:7.5s;--delay:-1s;">${ufo}</div>`;
+      const meteor = `<svg width="40" height="10" viewBox="0 0 20 5" shape-rendering="crispEdges"><rect x="0" y="2" width="6" height="1" fill="#63c7ff" opacity="0.45"/><rect x="6" y="2" width="8" height="1" fill="#a7f070" opacity="0.8"/><rect x="14" y="1" width="4" height="3" fill="#fee761"/><rect x="17" y="2" width="2" height="1" fill="#ffffff"/></svg>`;
+      return `<div style="position:absolute;top:6px;left:4%;">${galaxy}</div>
+        <div style="position:absolute;top:6px;right:8%;">${blackHole}</div>
+        <div style="position:absolute;top:24%;left:42%;">${saturn}</div>
+        <div class="amb-skyline" style="justify-content:space-around;">${moonFlag}<div></div>${moonFlag}</div>
+        <div class="amb-mover float" style="top:20%;--dur:8.5s;--delay:-1s;">${ufo}</div>
+        <div class="amb-mover ltr" style="top:14%;--dur:4.8s;--delay:-2s;">${meteor}</div>`;
     }
 
     // =========================================================================
