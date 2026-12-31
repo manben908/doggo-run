@@ -4458,6 +4458,32 @@
       `, buttons);
     }
 
+    function mergeCloudProgress(prog) {
+      if (!prog) return;
+      const bossOrder = ['boss_street', 'boss_park', 'boss_tech', 'boss_grave', 'boss_hell', 'boss_egypt', 'boss_space'];
+      if (Number(prog.bestKm) > (G.records.bestKm || 0)) G.records.bestKm = Number(prog.bestKm);
+      if (Number(prog.bestStage) > (G.records.bestStage || 1)) G.records.bestStage = Number(prog.bestStage);
+      const merged = new Set(G.records.defeatedBossIds || []);
+      if (Array.isArray(prog.defeatedBossIds)) {
+        for (const id of prog.defeatedBossIds) if (id) merged.add(id);
+      } else if (Number(prog.bossCount) > 0) {
+        for (let i = 0; i < Math.min(Number(prog.bossCount), bossOrder.length); i++) merged.add(bossOrder[i]);
+      }
+      G.records.defeatedBossIds = Array.from(merged);
+      saveRecords(G.records);
+    }
+
+    async function fetchCloudFallbackProgress(gasUrl, nick) {
+      try {
+        const res = await fetch(`${gasUrl}?action=leaderboard`);
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.leaderboard)) {
+          const row = data.leaderboard.find(r => String(r.nick) === String(nick));
+          if (row) mergeCloudProgress(row);
+        }
+      } catch (e) {}
+    }
+
     async function submitAccountLoginForm() {
       const nick = (document.getElementById('accNickIn')?.value || '').trim();
       const pin = (document.getElementById('accPinIn')?.value || '').trim();
@@ -4467,6 +4493,7 @@
       }
       const pinHash = await sha256Hex(pin + '_doggo_run');
       const gasUrl = getGasUrl();
+      let cloudProg = null;
       if (gasUrl) {
         try {
           const r = await fetch(gasUrl, {
@@ -4478,13 +4505,17 @@
             showToast(d.error || '登入失敗，請檢查 PIN 碼');
             return false;
           }
+          if (d.progress) cloudProg = d.progress;
         } catch (e) {}
       }
       G.records.nick = nick;
       G.records.pinHash = pinHash;
+      if (cloudProg) mergeCloudProgress(cloudProg);
+      else if (gasUrl) await fetchCloudFallbackProgress(gasUrl, nick);
       saveRecords(G.records);
-      pushScoreToCloud(false);
-      showToast(`歡迎回來，${nick}！進度已保存！`);
+      await pushScoreToCloud(false);
+      if (document.getElementById('coverScreen')?.classList.contains('active')) renderCover();
+      showToast(`歡迎回來，${nick}！已同步雲端進度（${Number(G.records.bestKm || 0).toFixed(1)} km · ${(G.records.defeatedBossIds || []).length}/7 BOSS）`, 2600);
       return true;
     }
 
@@ -4590,7 +4621,10 @@
         });
         const d1 = await r1.json();
         if (!d1.ok) { showToast(`❌ ${d1.error || '登入失敗'}`); return; }
+        if (d1.progress) mergeCloudProgress(d1.progress);
+        else await fetchCloudFallbackProgress(gasUrl, nick);
         await pushScoreToCloud(true);
+        if (document.getElementById('coverScreen')?.classList.contains('active')) renderCover();
         openLeaderboardModal();
       } catch (e) {
         showToast('⚠️ 雲端同步失敗，請確認 GAS 部署權限為「任何人」');
@@ -4610,11 +4644,15 @@
             bestKm: G.records.bestKm || 0,
             bestStage: G.records.bestStage || 1,
             bossCount: (G.records.defeatedBossIds || []).length,
+            defeatedBossIds: G.records.defeatedBossIds || [],
             dogId: G.selectedDogId
           })
         });
         const data = await res.json();
-        if (data.ok && showNotice) showToast(`☁️ 已上傳雲端紀錄：${Number(data.bestKm).toFixed(1)} km！`);
+        if (data.ok) {
+          if (data.progress) mergeCloudProgress(data.progress);
+          if (showNotice) showToast(`☁️ 已上傳雲端紀錄：${Number(data.bestKm).toFixed(1)} km！`);
+        }
       } catch (e) {}
     }
 
