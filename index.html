@@ -760,7 +760,38 @@
       background: repeating-linear-gradient(0deg, transparent 0 16px, rgba(255,255,255,0.32) 16px 18px, transparent 18px 34px);
     }
     .street-stage.sprinting .speed-lines { opacity: 1; animation: speedFlash 0.16s steps(2) infinite; }
+    .street-stage.hyper-sprinting .speed-lines {
+      opacity: 1;
+      background: repeating-linear-gradient(0deg, transparent 0 10px, rgba(254,231,97,0.55) 10px 12px, transparent 12px 20px, rgba(255,255,255,0.45) 20px 22px, transparent 22px 30px);
+      animation: speedFlash 0.09s steps(2) infinite;
+    }
+    .street-stage.hyper-sprinting .stage-bg-img { animation: bgPan 0.28s linear infinite; }
+    .street-stage.hyper-sprinting .owner-wrap { animation: ownerSuperFly 0.11s steps(2) infinite !important; }
+    .street-stage.hyper-sprinting .cs-duo { filter: drop-shadow(-8px 0 0 rgba(254,231,97,0.65)) drop-shadow(-16px 0 0 rgba(247,118,34,0.45)); }
     @keyframes speedFlash { 0% { transform: translateX(0); } 100% { transform: translateX(-28px); } }
+
+    .sprint-tier-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 7px 10px;
+      margin: 6px 0 10px;
+      border: 3px solid #000;
+      font-weight: 900;
+      font-size: 13px;
+      box-shadow: 0 3px 0 #000;
+    }
+    .sprint-tier-badge.t1 { background: #262b44; border-color: #8be9fd; color: #c0f0ff; }
+    .sprint-tier-badge.t2 { background: #1e4d3b; border-color: #63c74d; color: #d8ff9c; }
+    .sprint-tier-badge.t3 {
+      background: #6b2514;
+      border-color: #fee761;
+      color: #fee761;
+      box-shadow: 0 0 0 2px #f77622, 0 4px 0 #000;
+      animation: tierPulse 0.45s steps(2) infinite;
+    }
+    @keyframes tierPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.02); } }
 
     .stage-fighters {
       position: relative;
@@ -1002,6 +1033,8 @@
     .cs-duo.at-post { left: calc(74% - 140px); }
     .cs-duo.at-wash { left: calc(74% - 102px); transition: left 0.35s steps(4); }
     .cs-duo.dash-out { left: 108%; transition: left 0.8s cubic-bezier(0.25, 0.8, 0.5, 1); }
+    .cs-duo.dash-fast { left: 108%; transition: left 0.62s cubic-bezier(0.2, 0.85, 0.45, 1); }
+    .cs-duo.dash-hyper { left: 112%; transition: left 0.46s cubic-bezier(0.15, 0.9, 0.35, 1); }
     .cs-fx {
       position: absolute;
       right: calc(26% + 4px);
@@ -3105,6 +3138,7 @@
       sniff() { this.tone(620, 0.04, 'triangle', 0.05); this.tone(740, 0.04, 'triangle', 0.05, 0.09); },
       splash() { [680, 560, 720, 500].forEach((f, i) => this.tone(f, 0.05, 'triangle', 0.06, i * 0.05)); },
       sprint() { [330, 440, 554, 659, 880].forEach((f, i) => this.tone(f, 0.07, 'square', 0.07, i * 0.06)); },
+      hyperSprint() { [440, 554, 659, 880, 1046, 1318].forEach((f, i) => this.tone(f, 0.06, 'square', 0.085, i * 0.045)); },
       item() { [587, 784, 1046].forEach((f, i) => this.tone(f, 0.07, 'square', 0.07, i * 0.06)); },
       suddenDeath() { this.tone(330, 0.12, 'sawtooth', 0.09); this.tone(440, 0.12, 'sawtooth', 0.09, 0.12); this.tone(587, 0.22, 'sawtooth', 0.1, 0.24); },
       victory() { [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.12, 'square', 0.08, i * 0.09)); },
@@ -3382,7 +3416,7 @@
           { ...seat0Info, deck: createInitialDeck(level), playedHistory: [], roundWins: 0, committed: null },
           { ...seat1Info, deck: createInitialDeck(level), playedHistory: [], roundWins: 0, committed: null }
         ],
-        roundResults: [], lastReveal: null, winnerSeat: null
+        roundResults: [], lastRoundCardWins: [0, 0], lastReveal: null, winnerSeat: null
       };
     }
 
@@ -4185,7 +4219,7 @@
       clearCutsceneTimers();
       G.cutsceneActive = false;
       document.getElementById('cutsceneLayer').classList.remove('show');
-      document.getElementById('streetStage').classList.remove('walking', 'sprinting');
+      document.getElementById('streetStage').classList.remove('walking', 'sprinting', 'hyper-sprinting');
       document.getElementById('stageFighters').style.visibility = 'visible';
       if (G.match) renderBattle();
       if (G.cutsceneDoneCb) { const cb = G.cutsceneDoneCb; G.cutsceneDoneCb = null; cb(); }
@@ -4260,7 +4294,7 @@
       G.cutsceneTimers.push(setTimeout(() => skipStreetCutscene(), 3450));
     }
 
-    function playStageSprintTransition(oldStageObj, newStageObj, onDone) {
+    function playVictorySprintBurst(stageObj, sprintTier, onDone) {
       clearCutsceneTimers();
       G.cutsceneActive = true;
       G.cutsceneDoneCb = onDone;
@@ -4272,6 +4306,55 @@
       const post = document.getElementById('csLamppost');
       const duo = document.getElementById('csDuo');
       const myDog = PLAYER_DOGS.find(d => d.id === G.selectedDogId) || PLAYER_DOGS[0];
+      const t = sprintTier || { tier: 1, title: '大步跑', icon: 'paw' };
+
+      post.style.opacity = '0';
+      document.getElementById('csWaterBottle').classList.remove('show');
+      document.getElementById('csFx').classList.remove('show');
+
+      duo.className = 'cs-duo';
+      duo.style.left = '8%';
+      duo.innerHTML = `
+        <div class="owner-wrap ${t.tier >= 2 ? 'flying' : ''}" style="margin-bottom:${t.tier >= 2 ? '12px' : '2px'};">${buildOwnerSvg(t.tier >= 2 ? 'fly' : 'stand')}</div>
+        <div id="csDogSlot" data-pose="run" style="width:56px;height:48px;">${buildPoseDogSvg(myDog.palette, 'run', 0, myDog.style)}</div>
+      `;
+
+      fighters.style.visibility = 'hidden';
+      layer.classList.add('show');
+      stage.classList.remove('walking', 'sprinting', 'hyper-sprinting');
+      if (t.tier === 3) {
+        stage.classList.add('sprinting', 'hyper-sprinting');
+        SFX.hyperSprint();
+        caption.innerHTML = `${pxIcon('bolt')} 100% 全力大奔跑！！主人已經飛上天啦！！`;
+      } else if (t.tier === 2) {
+        stage.classList.add('sprinting');
+        SFX.sprint();
+        caption.innerHTML = `${pxIcon('bolt')} 勁力跑！拉著主人加速衝前！`;
+      } else {
+        stage.classList.add('walking');
+        SFX.sprint();
+        caption.innerHTML = `${pxIcon('paw')} 大步跑！繼續向前散步！`;
+      }
+
+      const dashCls = t.tier === 3 ? 'dash-hyper' : (t.tier === 2 ? 'dash-fast' : 'dash-out');
+      G.cutsceneTimers.push(setTimeout(() => duo.classList.add(dashCls), 260));
+      const totalMs = t.tier === 3 ? 980 : (t.tier === 2 ? 1050 : 1120);
+      G.cutsceneTimers.push(setTimeout(() => { duo.style.left = ''; skipStreetCutscene(); }, totalMs));
+    }
+
+    function playStageSprintTransition(oldStageObj, newStageObj, onDone, sprintTier) {
+      clearCutsceneTimers();
+      G.cutsceneActive = true;
+      G.cutsceneDoneCb = onDone;
+      if (G.match) renderBattle();
+      const stage = document.getElementById('streetStage');
+      const layer = document.getElementById('cutsceneLayer');
+      const fighters = document.getElementById('stageFighters');
+      const caption = document.getElementById('cutsceneCaption');
+      const post = document.getElementById('csLamppost');
+      const duo = document.getElementById('csDuo');
+      const myDog = PLAYER_DOGS.find(d => d.id === G.selectedDogId) || PLAYER_DOGS[0];
+      const t = sprintTier || { tier: 2, title: '勁力跑' };
 
       post.style.opacity = '0';
       document.getElementById('csWaterBottle').classList.remove('show');
@@ -4281,23 +4364,31 @@
       duo.style.left = '8%';
       duo.innerHTML = `
         <div class="owner-wrap flying" style="margin-bottom:12px;">${buildOwnerSvg('fly')}</div>
-        <div id="csDogSlot" data-pose="run" style="width:56px;height:48px;">${buildPoseDogSvg(myDog.palette, 'run', 0)}</div>
+        <div id="csDogSlot" data-pose="run" style="width:56px;height:48px;">${buildPoseDogSvg(myDog.palette, 'run', 0, myDog.style)}</div>
       `;
 
       fighters.style.visibility = 'hidden';
       layer.classList.add('show');
+      stage.classList.remove('walking', 'sprinting', 'hyper-sprinting');
       stage.classList.add('sprinting');
-      SFX.sprint();
-      caption.innerHTML = `${pxIcon('bolt')} 勝利狂奔！【${oldStageObj.name}】→【${newStageObj.name}】！`;
+      if (t.tier === 3) {
+        stage.classList.add('hyper-sprinting');
+        SFX.hyperSprint();
+        caption.innerHTML = `${pxIcon('bolt')} 100% 全力大奔跑！【${oldStageObj.name}】→【${newStageObj.name}】！`;
+      } else {
+        SFX.sprint();
+        caption.innerHTML = `${pxIcon('bolt')} ${t.title}！【${oldStageObj.name}】→【${newStageObj.name}】！`;
+      }
 
+      const dashCls = t.tier === 3 ? 'dash-hyper' : (t.tier === 2 ? 'dash-fast' : 'dash-out');
       G.cutsceneTimers.push(setTimeout(() => {
         applyStageTheme(newStageObj);
-        SFX.sprint();
+        if (t.tier === 3) SFX.hyperSprint(); else SFX.sprint();
         caption.innerHTML = `${pxIcon('star')} 抵達第 ${newStageObj.id} 關：【${newStageObj.name}】！(主人還在飛)`;
-        duo.classList.add('dash-out');
-      }, 1150));
+        duo.classList.add(dashCls);
+      }, t.tier === 3 ? 980 : 1150));
 
-      G.cutsceneTimers.push(setTimeout(() => { duo.style.left = ''; skipStreetCutscene(); }, 2150));
+      G.cutsceneTimers.push(setTimeout(() => { duo.style.left = ''; skipStreetCutscene(); }, t.tier === 3 ? 1900 : 2150));
     }
 
     // =========================================================================
@@ -5164,6 +5255,7 @@
 
       if (res.roundWinner === 1) m.seats[0].roundWins++;
       else if (res.roundWinner === -1) m.seats[1].roundWins++;
+      m.lastRoundCardWins = [res.pWins, res.eWins];
       m.roundResults.push(res.roundWinner);
 
       let status = evaluateMatchProgress(m.seats[0].roundWins, m.seats[1].roundWins, m.round, m.maxRounds);
@@ -5293,9 +5385,46 @@
       pushScoreToCloud(false);
     }
 
-    function computeWinKmBonus(baseKm, wasSuddenDeath) {
+    /**
+     * 3-Tier Victory Sprint Bonus:
+     * - Tier 1 (1勝 / 必死局勝): 大步跑（基本 km）
+     * - Tier 2 (2勝): 勁力跑（多一點 km，+30%）
+     * - Tier 3 (3勝完勝 / BOSS 2:0 完封): 100% 全力大奔跑（再多一點 km，+60%）
+     */
+    function computeSprintTier(m, seatIdx = 0) {
+      if (!m || m.suddenDeath) {
+        return { tier: 1, cls: 't1', title: '大步跑', reason: '必死局險勝', mult: 1.0, minBonus: 0, icon: 'paw' };
+      }
+      if (m.maxRounds === 1) {
+        const cardWins = (m.lastRoundCardWins && m.lastRoundCardWins[seatIdx]) || 1;
+        if (cardWins >= 3) {
+          return { tier: 3, cls: 't3', title: '100% 全力大奔跑', reason: '3勝完勝！', mult: 1.6, minBonus: 0.5, icon: 'bolt' };
+        }
+        if (cardWins === 2) {
+          return { tier: 2, cls: 't2', title: '勁力跑', reason: '2勝過關', mult: 1.3, minBonus: 0.2, icon: 'bolt' };
+        }
+        return { tier: 1, cls: 't1', title: '大步跑', reason: '1勝過關', mult: 1.0, minBonus: 0, icon: 'paw' };
+      }
+      // 3-round BOSS battle (Best of 3)
+      const myRW = m.seats[seatIdx].roundWins;
+      const oppRW = m.seats[1 - seatIdx].roundWins;
+      if (myRW >= 3 || (myRW === 2 && oppRW === 0)) {
+        return { tier: 3, cls: 't3', title: '100% 全力大奔跑', reason: myRW >= 3 ? '3勝完勝！' : '直落 2:0 完封！', mult: 1.6, minBonus: 0.8, icon: 'bolt' };
+      }
+      if (myRW === 2) {
+        return { tier: 2, cls: 't2', title: '勁力跑', reason: '2勝激戰勝出', mult: 1.3, minBonus: 0.4, icon: 'bolt' };
+      }
+      return { tier: 1, cls: 't1', title: '大步跑', reason: '1勝險勝', mult: 1.0, minBonus: 0, icon: 'paw' };
+    }
+
+    function computeWinKmBonus(baseKm, wasSuddenDeath, sprintTier = null) {
       let extra = 0;
       const notes = [];
+      if (sprintTier && sprintTier.tier > 1) {
+        const sprintBonus = Math.max(sprintTier.minBonus || 0, Number((baseKm * (sprintTier.mult - 1)).toFixed(1)));
+        extra += sprintBonus;
+        notes.push(`${sprintTier.title} +${sprintBonus.toFixed(1)} km`);
+      }
       if (G.selectedDogId === 'shiba' && !G.stageFirstWinDone) {
         G.stageFirstWinDone = true;
         extra += 0.3;
@@ -5307,7 +5436,7 @@
       }
       if (G.matchBuffs.treatActive) {
         extra += 0.4;
-        notes.push('🦴 狗零食 +0.4 km');
+        notes.push('狗零食 +0.4 km');
       }
       return { total: Number((baseKm + extra).toFixed(1)), notes };
     }
@@ -5347,17 +5476,27 @@
         const mLbl = getMinionLabel(st);
         if (iWon) {
           SFX.victory();
-          const { total, notes } = computeWinKmBonus(enemy.kmWin, m.suddenDeath);
+          const sprintTier = computeSprintTier(m, mySeatIdx());
+          const { total, notes } = computeWinKmBonus(enemy.kmWin, m.suddenDeath, sprintTier);
           G.distanceKm = Number((G.distanceKm + total).toFixed(1));
           const drop = Math.random() < 0.65 ? grantRandomWalkItem() : null;
           updatePersistentSoloRecords();
           const nextIsBoss = G.encounterStep === 2;
-          openModal(`擊退${mLbl}！繼續狂奔！`, `
+          const tierBanner = `<div class="sprint-tier-badge ${sprintTier.cls}">${pxIcon(sprintTier.icon)} <span>${sprintTier.reason} → ${sprintTier.title}！</span></div>`;
+          openModal(`擊退${mLbl}！${sprintTier.title}！`, `
+            ${tierBanner}
             <p>打贏 <b>${enemy.name}</b>！前進 <b style="color:var(--green-light)">+${total.toFixed(1)} km</b>${notes.length ? `<br/><span style="font-size:11px;color:var(--gold-light);">${notes.join(' · ')}</span>` : ''}</p>
             <p>目前總距離：<b style="color:var(--gold-light);font-size:16px;">${G.distanceKm.toFixed(1)} km</b></p>
             ${drop ? `<div style="background:#141120;border:2px solid var(--green-light);padding:6px;font-size:12px;">${pxIcon('bag')} 路上撿到道具：<b>${pxIcon(drop.iconKey)} ${drop.name}</b>！</div>` : ''}
             ${nextIsBoss ? `<p style="color:#ffd080;">前方高能！<b>${st.name} BOSS【${st.boss.name}】</b>即將現身！</p>` : ''}
-          `, [{ label: nextIsBoss ? '挑戰關卡 BOSS！' : '繼續往前走！', cls: 'green', onClick: () => { G.encounterStep++; startCurrentSoloEncounter(true); } }]);
+          `, [{
+            label: nextIsBoss ? `${sprintTier.title}衝向 BOSS！` : `${sprintTier.title}繼續前進！`,
+            cls: sprintTier.tier === 3 ? 'gold' : 'green',
+            onClick: () => {
+              G.encounterStep++;
+              playVictorySprintBurst(st, sprintTier, () => startCurrentSoloEncounter(true));
+            }
+          }]);
         } else {
           SFX.defeat();
           const { lost, note } = computeLoseKmPenalty(enemy.kmLose);
@@ -5376,12 +5515,14 @@
       // ===== BOSS BATTLE END =====
       if (iWon) {
         SFX.victory();
-        const { total, notes } = computeWinKmBonus(enemy.kmWin, m.suddenDeath);
+        const sprintTier = computeSprintTier(m, mySeatIdx());
+        const { total, notes } = computeWinKmBonus(enemy.kmWin, m.suddenDeath, sprintTier);
         G.distanceKm = Number((G.distanceKm + total).toFixed(1));
         if (!G.records.defeatedBossIds.includes(enemy.id)) G.records.defeatedBossIds.push(enemy.id);
         const drop = grantRandomWalkItem(); // BOSS always drops 1 item!
         updatePersistentSoloRecords();
         if (enemy.defeatQuote) showBubble('enemy', enemy.defeatQuote, 3200);
+        const tierBanner = `<div class="sprint-tier-badge ${sprintTier.cls}">${pxIcon(sprintTier.icon)} <span>${sprintTier.reason} → ${sprintTier.title}！</span></div>`;
 
         const bossQuoteBox = enemy.defeatQuote ? `
           <div style="display:flex;align-items:center;gap:8px;background:#141120;border:2px solid var(--red-light);padding:8px;margin:8px 0;">
@@ -5401,14 +5542,15 @@
             ? `<div style="margin-top:6px;padding:6px;background:#4a2433;border:2px solid var(--gold-light);color:#ffd080;font-size:12px;">第 2 關起自動解鎖 <b>LV 2（11 選 9 制＋必贏＋必和）</b>！</div>`
             : '';
           openModal(`${pxIcon('crown')} 擊敗 ${enemy.name}！`, `
+            ${tierBanner}
             ${bossQuoteBox}
             <p>制霸 <b>第 ${st.id} 關【${st.name}】</b>！前進 <b style="color:var(--green-light)">+${total.toFixed(1)} km</b>${notes.length ? `（${notes.join(' · ')}）` : ''}</p>
             <p>總距離：<b style="color:var(--gold-light);font-size:16px;">${G.distanceKm.toFixed(1)} km</b></p>
             <div style="background:#141120;border:2px solid var(--green-light);padding:6px;font-size:12px;">${pxIcon('bag')} BOSS 戰利品：<b>${pxIcon(drop.iconKey)} ${drop.name}</b>！</div>
             ${lv2Note}
           `, [{
-            label: `全速奔跑前往【${nextStage.name}】！`,
-            cls: 'green',
+            label: `${sprintTier.title}前往【${nextStage.name}】！`,
+            cls: sprintTier.tier === 3 ? 'gold' : 'green',
             onClick: () => {
               const oldSt = st;
               let transitioned = false;
@@ -5421,7 +5563,7 @@
                 G.stageFirstWinDone = false;
                 if (G.selectedDogId === 'corgi') G.bag.treat = (G.bag.treat || 0) + 1;
                 updatePersistentSoloRecords();
-                playStageSprintTransition(oldSt, nextStage, () => startCurrentSoloEncounter(false));
+                playStageSprintTransition(oldSt, nextStage, () => startCurrentSoloEncounter(false), sprintTier);
               };
               // After clearing Stage 1, invite guest players to log in or continue as guest!
               if (oldSt.id === 1 && !isUserLoggedIn()) {
