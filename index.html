@@ -1309,6 +1309,47 @@
       gap: 10px;
       align-items: center;
     }
+    /* Stage 1 BOSS (Street Dog) Disruptive Taunt Overlay covering the card area! */
+    .boss-taunt-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 35;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      overflow: hidden;
+    }
+    .boss-taunt-banner {
+      background: rgba(24, 14, 28, 0.96);
+      border: 4px solid var(--gold-light);
+      box-shadow: 0 0 0 3px var(--red), 0 8px 0 #000;
+      padding: 14px 18px;
+      max-width: 94%;
+      text-align: center;
+      color: var(--gold-light);
+      font-size: clamp(16px, 4.6vw, 22px);
+      font-weight: 900;
+      line-height: 1.35;
+      text-shadow: 2px 2px 0 #000;
+      animation: tauntSlam 1.95s ease-out forwards;
+    }
+    .boss-taunt-banner .bt-tag {
+      display: inline-block;
+      background: var(--red);
+      color: #fff;
+      font-size: 11px;
+      padding: 2px 7px;
+      border: 2px solid #000;
+      margin-bottom: 6px;
+    }
+    @keyframes tauntSlam {
+      0% { opacity: 0; transform: scale(1.35) rotate(-4deg); }
+      10% { opacity: 1; transform: scale(1) rotate(-2deg); }
+      82% { opacity: 1; transform: scale(1.02) rotate(1.5deg); }
+      100% { opacity: 0; transform: scale(0.92) rotate(3deg); }
+    }
     .clash-grid.sd-mode { grid-template-columns: 1fr; max-width: 170px; }
 
     .lane { display: flex; flex-direction: column; align-items: center; gap: 3px; }
@@ -1893,7 +1934,8 @@
       </div>
 
       <!-- Center Clash Board -->
-      <main id="clashBoard" class="clash-board stage-1">
+      <main id="clashBoard" class="clash-board stage-1" style="position:relative;">
+        <div id="bossTauntOverlay" class="boss-taunt-overlay" aria-live="polite"></div>
         <!-- 18-Lamp (LV1) / 22-Lamp (LV2) Card Tracker Lightboard -->
         <div id="cardLightboard" class="lightboard" aria-label="雙方剩餘牌庫燈牌"></div>
         <!-- Prominent Zero-Text Pixel Color-Advantage Bar: Blue > Red > Green > Blue -->
@@ -2318,7 +2360,7 @@
         boss: {
           id: 'boss_street', name: '流浪狗大佬', title: '街景 BOSS', style: 'boss_street', aiTier: 2, rookieRevealRound1: true, kmWin: 1.2, kmLose: 0.5,
           skillId: 'taunt', skillTitle: '街頭不斷叫囂',
-          skillDesc: '沒有任何特殊規則技能，但會在對戰期間不斷開口叫囂騷擾你！冷靜出牌就贏得到！',
+          skillDesc: '沒有特殊規則技能，但每 3 秒就會大聲叫囂，巨大字句直接遮住出牌區擾亂你視線！冷靜出牌就贏得到！',
           palette: { fur: '#6e5243', light: '#d6bfa9', ear: '#3d281f', blush: '#ff7777', collar: '#feae34' },
           intro: '戴黑超唔係扮型，係怕我太耀眼閃親你！',
           defeatQuote: '唔算唔算！啱啱副黑超滑落嚟遮住眼睇唔清牌咋！'
@@ -3345,7 +3387,10 @@
 
     function clearBossTimers() {
       clearInterval(G.bossState.tauntTimer); G.bossState.tauntTimer = null;
+      clearTimeout(G.bossState.tauntInitTimer); G.bossState.tauntInitTimer = null;
       clearInterval(G.bossState.speedTimer); G.bossState.speedTimer = null;
+      const tauntEl = document.getElementById('bossTauntOverlay');
+      if (tauntEl) tauntEl.innerHTML = '';
       if (!PVP.active) {
         const el = document.getElementById('pvpTimer');
         if (el) el.classList.remove('show', 'warn');
@@ -3391,12 +3436,33 @@
       G.bossState.skillNote = '';
 
       if (sk === 'taunt') {
-        const taunts = ['喂！驚唔驚呀？', '快啲出牌啦慢吞吞！', '我黑超型唔型先？', '呢條街我話事！', '你隻狗識唔識玩㗎？'];
+        const taunts = [
+          '喂！驚唔驚呀？呢條街我話事㗎！',
+          '快啲出牌啦慢吞吞！等你等到訓著！',
+          '睇我副黑超同金鏈幾型！睇到你眼花！',
+          '你家主人喺後面飛緊，仲唔快啲投降？！',
+          '汪汪汪！遮住你睇唔到牌啦哈哈哈！'
+        ];
         clearInterval(G.bossState.tauntTimer);
-        G.bossState.tauntTimer = setInterval(() => {
-          if (!G.match || G.matchOver || G.mode !== 'solo') { clearInterval(G.bossState.tauntTimer); return; }
-          showBubble('enemy', taunts[Math.floor(Math.random() * taunts.length)], 1900);
-        }, 4200);
+        clearTimeout(G.bossState.tauntInitTimer);
+        let lastIdx = -1;
+        const fireTaunt = () => {
+          if (!G.match || G.matchOver || G.mode !== 'solo' || !G.isBossBattle) { clearBossTimers(); return; }
+          if (G.revealing || G.cutsceneActive) return;
+          let idx = Math.floor(Math.random() * taunts.length);
+          if (idx === lastIdx) idx = (idx + 1) % taunts.length;
+          lastIdx = idx;
+          const line = taunts[idx];
+          SFX.bark();
+          showBubble('enemy', line, 2000);
+          const ov = document.getElementById('bossTauntOverlay');
+          if (ov) {
+            const rot = (idx % 2 === 0 ? -2.5 : 2.5);
+            ov.innerHTML = `<div class="boss-taunt-banner" style="transform:rotate(${rot}deg);"><div class="bt-tag">${pxIcon('crown')} 流浪狗大佬叫囂中！</div><div>「${line}」</div></div>`;
+          }
+        };
+        G.bossState.tauntInitTimer = setTimeout(fireTaunt, 1200);
+        G.bossState.tauntTimer = setInterval(fireTaunt, 3000);
       } else if (sk === 'lie' && !m.suddenDeath && m.seats[1].committed) {
         // White Poodle LIES about one of her 3 slots (guaranteed FALSE card!)
         const slotIdx = Math.floor(Math.random() * 3);
