@@ -3430,7 +3430,7 @@
         btn.onclick = () => {
           SFX.click();
           if (b.close !== false) closeModal();
-          if (b.onClick) b.onClick();
+          if (b.onClick) b.onClick(btn);
         };
         act.appendChild(btn);
       }
@@ -3807,12 +3807,16 @@
           label: afterStage1 ? '登入並前往【狗公園】' : '確認登入',
           cls: 'green',
           close: false,
-          onClick: async () => {
+          onClick: async (btnEl) => {
+            if (btnEl) { btnEl.disabled = true; btnEl.textContent = '登入中…'; }
             const ok = await submitAccountLoginForm();
             if (ok) {
               closeModal();
               renderCover();
               if (onContinue) onContinue();
+            } else if (btnEl) {
+              btnEl.disabled = false;
+              btnEl.textContent = afterStage1 ? '登入並前往【狗公園】' : '確認登入';
             }
           }
         }
@@ -5197,8 +5201,12 @@
             cls: 'green',
             onClick: () => {
               const oldSt = st;
+              let transitioned = false;
               const goNextStage = () => {
-                G.stageIdx++;
+                if (transitioned) return;
+                transitioned = true;
+                // Set exact next stage index (never ++ twice!) so Stage 2 Dog Park can NEVER be skipped
+                G.stageIdx = Math.min(oldSt.id, STAGES.length - 1);
                 G.encounterStep = 0;
                 G.stageFirstWinDone = false;
                 if (G.selectedDogId === 'corgi') G.bag.treat = (G.bag.treat || 0) + 1;
