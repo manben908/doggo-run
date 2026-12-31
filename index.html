@@ -522,7 +522,7 @@
     .lv-opt .lv-name { font-size: 12px; font-weight: 900; color: var(--gold-light); display: block; }
     .lv-opt .lv-desc { font-size: 10px; color: #d5def0; display: block; margin-top: 1px; line-height: 1.2; }
 
-    .cover-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .cover-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 9px; }
     .cover-actions .px-btn { padding: 12px 10px; font-size: 14px; }
     .cover-actions .full { grid-column: 1 / -1; font-size: 18px; padding: 14px 16px; letter-spacing: 1px; }
     .cover-actions .replay-btn { grid-column: 1 / -1; font-size: 13px; padding: 10px 12px; }
@@ -1695,6 +1695,7 @@
 
         <div class="cover-actions">
           <button type="button" class="px-btn green full" onclick="startSoloRun()"><span data-px="dog"></span> 拉著主人衝出街！</button>
+          <button type="button" id="btnCoverLogin" class="px-btn blue" onclick="openAccountLoginModal()"><span data-px="paw"></span> 帳號登入</button>
           <button type="button" class="px-btn purple" onclick="openLeaderboardModal()"><span data-px="trophy"></span> 雲端排行</button>
           <button type="button" class="px-btn slate" onclick="openRulesModal()"><span data-px="book"></span> 圖鑑規則</button>
           <button type="button" class="px-btn cream replay-btn" onclick="playOpeningIntro(true)"><span data-px="film"></span> 重播像素開場故事動畫</button>
@@ -3650,6 +3651,14 @@
       const myDog = PLAYER_DOGS.find(d => d.id === G.selectedDogId) || PLAYER_DOGS[0];
       document.getElementById('selectedSkillBar').innerHTML = `<b>${myDog.name}（${myDog.breed}）專屬技能 · ${myDog.skillName}</b><br/>${myDog.skillDesc}`;
 
+      const loginBtn = document.getElementById('btnCoverLogin');
+      if (loginBtn) {
+        const loggedIn = isUserLoggedIn();
+        loginBtn.innerHTML = loggedIn
+          ? `${pxIcon('star')} ${G.records.nick}`
+          : `${pxIcon('paw')} 帳號登入`;
+      }
+
       // Breed-Themed Pixel Showcase Banner + Real Dog Personality Traits & Stat Bars!
       const bannerEl = document.getElementById('coverBannerArt');
       bannerEl.className = `cover-banner-art theme-${myDog.id}`;
@@ -3751,6 +3760,119 @@
         </ul>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;">${bossHtml}</div>
       `, [{ label: '出發啦！', cls: 'gold' }]);
+    }
+
+    function isUserLoggedIn() {
+      return !!(G.records && G.records.nick && G.records.pinHash);
+    }
+
+    function openAccountLoginModal(options = {}) {
+      const { afterStage1 = false, onContinue = null } = options;
+      const loggedIn = isUserLoggedIn();
+
+      if (loggedIn && !afterStage1) {
+        openModal(`${pxIcon('star')} 我的遛狗帳號`, `
+          <div style="background:#141120;border:2px solid var(--gold);padding:10px;text-align:center;">
+            <div style="font-size:12px;color:#b8c4dc;">目前已登入帳號</div>
+            <div style="font-size:18px;font-weight:900;color:var(--gold-light);margin:4px 0;">${G.records.nick}</div>
+            <div style="font-size:12px;color:var(--green-light);">最遠紀錄：${Number(G.records.bestKm || 0).toFixed(1)} km · 最高第 ${G.records.bestStage || 1} 關</div>
+          </div>
+          <p style="font-size:12px;color:#d5def0;margin:6px 0 0;">你的紀錄會自動保存，並可在雲端排行榜同步！</p>
+        `, [
+          {
+            label: '登出切換帳號',
+            cls: 'red',
+            onClick: () => {
+              G.records.nick = '';
+              G.records.pinHash = '';
+              saveRecords(G.records);
+              renderCover();
+              showToast('已登出帳號（目前為訪客模式）');
+            }
+          },
+          { label: '關閉', cls: 'slate' }
+        ]);
+        return;
+      }
+
+      const title = afterStage1
+        ? `${pxIcon('crown')} 第 1 關通關！要登入保存進度嗎？`
+        : `${pxIcon('paw')} 遛狗帳號登入 / 註冊`;
+      const desc = afterStage1
+        ? '<p style="margin:0 0 8px;">太棒了！你已擊敗街景 BOSS！現在可輸入暱稱與 4 位數 PIN 登入保存最遠距離（km），或先以訪客身份繼續前往【狗公園】！</p>'
+        : '<p style="margin:0 0 8px;">輸入你的遛狗暱稱與 4 位數字 PIN 碼即可建立或登入帳號，保存最遠紀錄與排行榜成績！</p>';
+
+      const buttons = [
+        {
+          label: afterStage1 ? '登入並前往【狗公園】' : '確認登入',
+          cls: 'green',
+          close: false,
+          onClick: async () => {
+            const ok = await submitAccountLoginForm();
+            if (ok) {
+              closeModal();
+              renderCover();
+              if (onContinue) onContinue();
+            }
+          }
+        }
+      ];
+      if (afterStage1) {
+        buttons.push({
+          label: '以訪客身份繼續',
+          cls: 'slate',
+          onClick: () => {
+            showToast('已選擇訪客身份繼續散步！', 1800);
+            if (onContinue) onContinue();
+          }
+        });
+      } else {
+        buttons.push({ label: '先以訪客遊玩', cls: 'slate' });
+      }
+
+      openModal(title, `
+        ${desc}
+        <div style="display:flex;flex-direction:column;gap:8px;background:#141120;border:2px solid #5a6988;padding:10px;">
+          <div>
+            <label style="font-size:11px;color:#b8c4dc;display:block;margin-bottom:3px;">遛狗暱稱（1–14 字）</label>
+            <input id="accNickIn" class="px-input" style="font-family:var(--ui-font);font-size:14px;padding:7px 9px;" maxlength="14" placeholder="例如：阿柴大冒險" value="${G.records.nick || ''}" />
+          </div>
+          <div>
+            <label style="font-size:11px;color:#b8c4dc;display:block;margin-bottom:3px;">4 位數字 PIN 碼</label>
+            <input id="accPinIn" class="px-input" style="font-size:15px;padding:7px 9px;text-align:center;letter-spacing:4px;" maxlength="4" inputmode="numeric" placeholder="0000" />
+          </div>
+        </div>
+      `, buttons);
+    }
+
+    async function submitAccountLoginForm() {
+      const nick = (document.getElementById('accNickIn')?.value || '').trim();
+      const pin = (document.getElementById('accPinIn')?.value || '').trim();
+      if (!nick || !/^\d{4}$/.test(pin)) {
+        showToast('請輸入暱稱與 4 位數字 PIN 碼！');
+        return false;
+      }
+      const pinHash = await sha256Hex(pin + '_doggo_run');
+      const gasUrl = getGasUrl();
+      if (gasUrl) {
+        try {
+          const r = await fetch(gasUrl, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'login', nick, pinHash, dogId: G.selectedDogId })
+          });
+          const d = await r.json();
+          if (!d.ok) {
+            showToast(d.error || '登入失敗，請檢查 PIN 碼');
+            return false;
+          }
+        } catch (e) {}
+      }
+      G.records.nick = nick;
+      G.records.pinHash = pinHash;
+      saveRecords(G.records);
+      pushScoreToCloud(false);
+      showToast(`歡迎回來，${nick}！進度已保存！`);
+      return true;
     }
 
     // ===== GOOGLE SHEETS / GAS CLOUD LEADERBOARD =====
@@ -5075,12 +5197,20 @@
             cls: 'green',
             onClick: () => {
               const oldSt = st;
-              G.stageIdx++;
-              G.encounterStep = 0;
-              G.stageFirstWinDone = false;
-              if (G.selectedDogId === 'corgi') G.bag.treat = (G.bag.treat || 0) + 1;
-              updatePersistentSoloRecords();
-              playStageSprintTransition(oldSt, nextStage, () => startCurrentSoloEncounter(false));
+              const goNextStage = () => {
+                G.stageIdx++;
+                G.encounterStep = 0;
+                G.stageFirstWinDone = false;
+                if (G.selectedDogId === 'corgi') G.bag.treat = (G.bag.treat || 0) + 1;
+                updatePersistentSoloRecords();
+                playStageSprintTransition(oldSt, nextStage, () => startCurrentSoloEncounter(false));
+              };
+              // After clearing Stage 1, invite guest players to log in or continue as guest!
+              if (oldSt.id === 1 && !isUserLoggedIn()) {
+                openAccountLoginModal({ afterStage1: true, onContinue: goNextStage });
+              } else {
+                goNextStage();
+              }
             }
           }]);
         } else {
