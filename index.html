@@ -1357,6 +1357,21 @@
       .card-slot { height: clamp(50px, 8.2dvh, 72px); }
     }
 
+    .row-clue-bar {
+      width: 100%;
+      max-width: 500px;
+      background: #241b38;
+      border: 2px solid var(--green-light);
+      color: var(--gold-light);
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 900;
+      text-align: center;
+      display: none;
+      box-shadow: 0 2px 0 var(--ink);
+    }
+    .row-clue-bar.show { display: block; }
+
     /* Multi-Tier Hint Card Back (Either/Or & Probability %) */
     .pcard.c-HINT {
       background-color: #262b44;
@@ -1829,6 +1844,8 @@
         <div id="cardLightboard" class="lightboard" aria-label="雙方剩餘牌庫燈牌"></div>
         <!-- Prominent Zero-Text Pixel Color-Advantage Bar: Blue > Red > Green > Blue -->
         <div id="colorRuleBar" class="color-rule-bar" aria-label="藍克紅、紅克綠、綠克藍"></div>
+        <!-- Whole-Row Logical Deduction Clue Banner -->
+        <div id="rowClueBar" class="row-clue-bar"></div>
         <div id="clashGrid" class="clash-grid"></div>
         <div class="board-controls">
           <div id="boardHint" class="board-hint">點選下方手牌，由左到右放滿 3 張牌！</div>
@@ -4555,7 +4572,7 @@
       clearBossTimers();
       G.currentEnemy = enemy;
       G.isBossBattle = isBoss;
-      G.matchBuffs = { treatActive: false, leashActive: false, peekedSlots: {}, slotHints: {}, huskyUsed: false };
+      G.matchBuffs = { treatActive: false, leashActive: false, peekedSlots: {}, slotHints: {}, rowClue: '', huskyUsed: false };
       G.bossState.undeadUsed = false;
       G.bossState.thirdEyeUsed = false;
       G.bossState.catSpecial = { usedWin: false, usedDraw: false };
@@ -4610,6 +4627,46 @@
       else afterIntro();
     }
 
+    /**
+     * Generate a 100% truthful whole-row logical deduction clue from the enemy's 3 locked cards!
+     */
+    function buildRowLogicHint(eCards) {
+      if (!Array.isArray(eCards) || eCards.length !== 3) return '';
+      const clues = [];
+      const uniq = new Set(eCards);
+      const counts = countDeck(eCards);
+
+      if (uniq.size === 3) {
+        clues.push('嗅覺推理：對手今局三張牌「顏色全部唔同」！');
+      } else if (uniq.size === 2) {
+        clues.push('嗅覺推理：三張入面「有兩張係同顏色」！');
+        clues.push('嗅覺推理：對手今局「唔會全部同顏色」！');
+      } else if (uniq.size === 1) {
+        clues.push('嗅覺推理：大膽推測——對手三張「全部同一個色」！');
+      }
+
+      // Missing color deduction (huge strategic value!)
+      const missingColors = ['R', 'B', 'G'].filter(c => counts[c] === 0);
+      if (missingColors.length > 0) {
+        const mc = missingColors[Math.floor(Math.random() * missingColors.length)];
+        clues.push(`嗅覺推理：對手今局完全冇出【${CARD_META[mc].name}】！`);
+      }
+
+      // Positional deduction
+      if (eCards[0] === eCards[2]) {
+        clues.push('嗅覺推理：對手嘅「①左路」同「③右路」係同顏色！');
+      } else {
+        clues.push('嗅覺推理：對手嘅「①左路」同「③右路」顏色唔一樣！');
+      }
+
+      // LV2 special card warning
+      if (counts.WIN > 0 || counts.DRAW > 0) {
+        clues.push('嗅覺警告：對手今局偷藏咗「特殊牌（必贏／必和）」！');
+      }
+
+      return clues[Math.floor(Math.random() * clues.length)] || '';
+    }
+
     function buildSlotHintForCard(realCard, mode) {
       const colors = ['R', 'B', 'G'];
       if (mode === 'eitherOr') {
@@ -4631,6 +4688,7 @@
       const enemy = G.currentEnemy;
       G.matchBuffs.peekedSlots = {}; // Reset peeked slots on new round
       G.matchBuffs.slotHints = {};   // Reset multi-tier hints on new round
+      G.matchBuffs.rowClue = '';     // Reset whole-row logic clue on new round
       if (m.suddenDeath) {
         m.seats[1].committed = [chooseAiSuddenDeath()];
       } else if (m.seats[1].catChaos) {
@@ -4649,11 +4707,20 @@
           G.matchBuffs.slotHints[sIdx] = buildSlotHintForCard(m.seats[1].committed[sIdx], enemy.hintMode);
         } else if (enemy.rookieRevealRound1 && m.round === 1) {
           G.matchBuffs.peekedSlots[0] = true;
-        } else if (!G.isBossBattle && Math.random() < 0.55) {
-          // Later stages' minions: 55% chance your dog's keen nose senses an Either-Or or Probability % hint!
-          const sIdx = Math.floor(Math.random() * 3);
-          const mode = Math.random() < 0.5 ? 'eitherOr' : 'prob';
-          G.matchBuffs.slotHints[sIdx] = buildSlotHintForCard(m.seats[1].committed[sIdx], mode);
+        } else if (!G.isBossBattle && Math.random() < 0.72) {
+          // Later stages' minions: randomly pick among Either-Or, Probability %, or Whole-Row Logic Clue!
+          const roll = Math.random();
+          if (roll < 0.42) {
+            G.matchBuffs.rowClue = buildRowLogicHint(m.seats[1].committed);
+          } else {
+            const sIdx = Math.floor(Math.random() * 3);
+            const mode = roll < 0.72 ? 'eitherOr' : 'prob';
+            G.matchBuffs.slotHints[sIdx] = buildSlotHintForCard(m.seats[1].committed[sIdx], mode);
+          }
+        }
+        // Also attach a whole-row deduction clue on Stage 1 Minion 3 (paired with prob hint for rich learning!)
+        if (enemy.id === 'm1_3') {
+          G.matchBuffs.rowClue = buildRowLogicHint(m.seats[1].committed);
         }
       }
     }
@@ -4744,6 +4811,17 @@
         if (oppSeen.WIN) seenParts.push(`⭐${oppSeen.WIN}`);
         if (oppSeen.DRAW) seenParts.push(`🤝${oppSeen.DRAW}`);
         document.getElementById('enemySeenBar').textContent = seenParts.length ? `對手已出：${seenParts.join(' ')}` : '對手已出：無';
+      }
+
+      // Whole-row logical deduction clue banner
+      const clueEl = document.getElementById('rowClueBar');
+      if (clueEl) {
+        if (G.mode === 'solo' && !m.suddenDeath && G.matchBuffs.rowClue && !G.matchOver) {
+          clueEl.innerHTML = `${pxIcon('eye')} ${G.matchBuffs.rowClue}`;
+          clueEl.classList.add('show');
+        } else {
+          clueEl.classList.remove('show');
+        }
       }
 
       // Active buffs strip
