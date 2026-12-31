@@ -323,6 +323,105 @@
         linear-gradient(180deg, #161038 0% 24%, #257179 24% 46%, #63c7ff 46% 68%, #e4edf7 68% 100%);
       background-size: 8px 8px, 100% 100%;
     }
+    .cover-banner-art.theme-boss_street {
+      background-image: repeating-conic-gradient(rgba(255,255,255,0.08) 0% 25%, transparent 0% 50%), linear-gradient(180deg, #3a4466 0% 45%, #c86d22 45% 74%, #262b44 74% 100%);
+      background-size: 8px 8px, 100% 100%;
+    }
+    .cover-banner-art.theme-boss_park {
+      background-image: repeating-conic-gradient(rgba(255,255,255,0.1) 0% 25%, transparent 0% 50%), linear-gradient(180deg, #ff9eb0 0% 42%, #8be9fd 42% 72%, #38b764 72% 100%);
+      background-size: 8px 8px, 100% 100%;
+    }
+    .cover-banner-art.theme-boss_tech {
+      background-image: repeating-conic-gradient(rgba(99,199,255,0.14) 0% 25%, transparent 0% 50%), linear-gradient(180deg, #0d1b2a 0% 48%, #1b3a57 48% 76%, #264653 76% 100%);
+      background-size: 8px 8px, 100% 100%;
+    }
+    .cover-banner-art.theme-boss_grave {
+      background-image: repeating-conic-gradient(rgba(181,80,136,0.12) 0% 25%, transparent 0% 50%), linear-gradient(180deg, #1b102c 0% 46%, #341e4f 46% 74%, #262b44 74% 100%);
+      background-size: 8px 8px, 100% 100%;
+    }
+    .cover-banner-art.theme-boss_hell {
+      background-image: repeating-conic-gradient(rgba(254,231,97,0.12) 0% 25%, transparent 0% 50%), linear-gradient(180deg, #3d0c0c 0% 44%, #9e2835 44% 72%, #f77622 72% 100%);
+      background-size: 8px 8px, 100% 100%;
+    }
+    .cover-banner-art.theme-boss_egypt {
+      background-image: repeating-conic-gradient(rgba(254,231,97,0.12) 0% 25%, transparent 0% 50%), linear-gradient(180deg, #d77643 0% 42%, #f4b41b 42% 72%, #b87221 72% 100%);
+      background-size: 8px 8px, 100% 100%;
+    }
+    .cover-banner-art.theme-boss_space {
+      background-image: repeating-conic-gradient(rgba(99,199,255,0.12) 0% 25%, transparent 0% 50%), linear-gradient(180deg, #070614 0% 44%, #221750 44% 74%, #3f386e 74% 100%);
+      background-size: 8px 8px, 100% 100%;
+    }
+    .boss-parade {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 4px auto 2px;
+      max-width: 520px;
+    }
+    .boss-parade-lbl {
+      width: 100%;
+      font-size: 10px;
+      font-weight: 900;
+      color: var(--gold-light);
+      text-shadow: 1px 1px 0 var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      margin-bottom: 1px;
+    }
+    .boss-pick-btn {
+      position: relative;
+      width: 50px;
+      padding: 3px;
+      border: 2px solid var(--ink);
+      background: #1b1f33;
+      color: #c0cbdc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--ink);
+      font-size: 9px;
+      font-weight: 900;
+      transition: transform 0.1s steps(2);
+    }
+    .boss-pick-btn.unlocked {
+      background: #3d243b;
+      border-color: var(--gold);
+      color: var(--gold-light);
+    }
+    .boss-pick-btn.selected {
+      background: var(--gold-light);
+      border-color: var(--red);
+      color: var(--ink);
+      transform: translateY(-2px);
+    }
+    .boss-pick-btn.locked {
+      opacity: 0.72;
+    }
+    .boss-pick-thumb {
+      width: 36px;
+      height: 36px;
+      border: 2px solid var(--ink);
+      background: #141120;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .boss-pick-thumb img, .boss-pick-thumb svg { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+    .boss-pick-name {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      line-height: 1.15;
+    }
     .banner-bg-props {
       position: absolute;
       inset: 0;
@@ -1836,6 +1935,8 @@
 
         <!-- Cute Half-Body Dog Picker -->
         <div id="coverDogPicker" class="cover-parade" aria-label="選擇你的狗狗夥伴"></div>
+        <!-- Unlockable BOSS Partner Picker (unlock by clearing each stage!) -->
+        <div id="coverBossPicker" class="boss-parade" aria-label="已解鎖 BOSS 夥伴"></div>
       </div>
 
       <!-- Middle Runway: Selected Dog Drags Flying Owner Across! -->
@@ -2365,6 +2466,89 @@
       water: { id: 'water', iconKey: 'water', name: '水壺大噴射', desc: '立刻塞入 1 張臨時「必定打和牌」到本場手牌！' }
     };
 
+    const UNLOCKABLE_BOSS_DOGS = [
+      {
+        id: 'boss_street', isBossDog: true, stageNum: 1, name: '流浪狗大佬', breed: '第1關BOSS', origin: '街頭·霸氣大佬', style: 'boss_street', sizeScale: 1.12,
+        skillId: 'taunt', skillName: '街頭叫囂擾敵',
+        skillDesc: '每回合開場對敵方霸氣叫囂，擾亂對手並曝光 1 格出牌線索（小弟直接透視，BOSS 顯示二選一）！',
+        traits: ['黑超金鏈', '街頭大佬', '嘴炮干擾'],
+        stats: [{ label: '威懾力', val: 5 }, { label: '叫囂度', val: 5 }, { label: '聽話度', val: 2 }],
+        palette: { fur: '#6e5243', light: '#d6bfa9', ear: '#3d281f', blush: '#ff7777', collar: '#feae34' },
+        bark: '喂！跟大佬出街唔使驚！',
+        vsQuotes: ['跟住大佬行，呢條街我話事！', '睇我副黑超，對手已經震緊啦！']
+      },
+      {
+        id: 'boss_park', isBossDog: true, stageNum: 2, name: '白色貴婦狗', breed: '第2關BOSS', origin: '公園·高冷名媛', style: 'boss_poodle', sizeScale: 1.0,
+        skillId: 'lie', skillName: '貴婦心理戰',
+        skillDesc: '每回合開場高冷迷惑對手，免費獲得 1 格「機率推測」線索，且獲勝時額外多衝刺 +0.3 km！',
+        traits: ['高冷名媛', '心理博弈', '優雅衝刺'],
+        stats: [{ label: '優雅度', val: 5 }, { label: '心機度', val: 5 }, { label: '衝刺力', val: 4 }],
+        palette: { fur: '#ffffff', light: '#fff0f6', ear: '#ff9eb0', blush: '#ff85b3', collar: '#ff66a3' },
+        bark: '哼～主人抓緊一點別失禮喔！',
+        vsQuotes: ['本小姐親自出馬，對手仲唔投降？', '優雅散步，順便騙佢出錯牌～']
+      },
+      {
+        id: 'boss_tech', isBossDog: true, stageNum: 3, name: '機械狗', breed: '第3關BOSS', origin: '科技園·AI戰犬', style: 'boss_robo', sizeScale: 1.06,
+        skillId: 'analyze', skillName: 'AI 機率分析雷達',
+        skillDesc: '每回合自動掃描對手牌庫紅／藍／綠精準百分比，並 100% 必出「整行嗅覺推理」線索！',
+        traits: ['精準算牌', 'AI雷達', '零失誤'],
+        stats: [{ label: '運算力', val: 5 }, { label: '情報網', val: 5 }, { label: '可愛度', val: 3 }],
+        palette: { fur: '#9badb7', light: '#d7e3fc', ear: '#5a6988', blush: '#63c7ff', collar: '#0095e9' },
+        bark: 'BEEP! 散步最佳路徑已鎖定！',
+        vsQuotes: ['BEEP! 已計算出 99.8% 必勝出牌方案！', '系統啟動：全面掃描敵方手牌！']
+      },
+      {
+        id: 'boss_grave', isBossDog: true, stageNum: 4, name: '骨頭狗', breed: '第4關BOSS', origin: '墓園·不死冥犬', style: 'boss_bone', sizeScale: 1.04,
+        skillId: 'undead', skillName: '已經死過一次（不死逆轉）',
+        skillDesc: '每場對戰 1 次！就算正常回合落敗，也能原地復活並強制將對手拖入「三色必死局」翻盤！',
+        traits: ['不死之身', '絕境翻盤', '卡啦作響'],
+        stats: [{ label: '不死力', val: 5 }, { label: '翻盤力', val: 5 }, { label: '骨頭香', val: 4 }],
+        palette: { fur: '#e4edf7', light: '#ffffff', ear: '#9badb7', blush: '#b55088', collar: '#b55088' },
+        bark: '卡啦卡啦～唔怕輸，我可以復活！',
+        vsQuotes: ['我已經死過一次，輸咗都照拖你入必死局！', '卡啦卡啦～今日帶主人夜遊！']
+      },
+      {
+        id: 'boss_hell', isBossDog: true, stageNum: 5, name: '地獄三頭犬', breed: '第5關BOSS', origin: '地獄·三頭狂犬', style: 'boss_cerberus', sizeScale: 1.2,
+        skillId: 'tripleSpeed', skillName: '三頭極速思考',
+        skillDesc: '三個頭同時算牌！每回合直接透視對手「①左路」牌面＋獲勝額外 +0.4 km，但出牌限時 10 秒！',
+        traits: ['三頭算牌', '極速10秒', '超高回報'],
+        stats: [{ label: '算牌力', val: 5 }, { label: '速度感', val: 5 }, { label: '胃口值', val: 5 }],
+        palette: { fur: '#b82514', light: '#f77622', ear: '#4d0c0c', blush: '#fee761', collar: '#feae34' },
+        bark: '左頭：衝呀！中頭：贏硬！右頭：食宵夜！',
+        vsQuotes: ['三個頭睇穿你左路！10 秒解決你！', '主人捉穩啲，三頭馬力全開啦！']
+      },
+      {
+        id: 'boss_egypt', isBossDog: true, stageNum: 6, name: '法佬貓', breed: '第6關BOSS', origin: '古埃及·法老御貓', style: 'boss_pharaoh_cat', sizeScale: 1.0,
+        skillId: 'pharaohChaos', skillName: '法老無規則（貓貓特權）',
+        skillDesc: '貓貓不受規則限制！紅／藍／綠三色無限任出（我方燈牌全變貓貓頭），但整局必贏／必和各限 1 張！',
+        traits: ['三色無限', '無視規則', '尊貴貓主'],
+        stats: [{ label: '自由度', val: 5 }, { label: '任性度', val: 5 }, { label: '服從度', val: 1 }],
+        palette: { fur: '#e8c170', light: '#fff4d6', ear: '#b87c28', blush: '#ff85b3', collar: '#0095e9' },
+        bark: '喵～係本貓遛奴才，唔係奴才遛本貓！',
+        vsQuotes: ['喵哈哈～規則係俾狗守嘅，本貓三色無限出！', '奴才抓緊點，本法佬貓要巡視領地！']
+      },
+      {
+        id: 'boss_space', isBossDog: true, stageNum: 7, name: '外星三眼狗', breed: '第7關BOSS', origin: '宇宙·三眼霸主', style: 'boss_alien', sizeScale: 1.08,
+        skillId: 'thirdEye', skillName: '第三隻眼透視 ＋ 隱藏必和牌',
+        skillDesc: '每回合直接看穿對手「②中路」的牌（已透視！），此外牌庫額外暗藏 +1 張「必定打和牌」！',
+        traits: ['中路透視', '額外必和', '宇宙霸主'],
+        stats: [{ label: '透視力', val: 5 }, { label: '宇宙力', val: 5 }, { label: '神秘度', val: 5 }],
+        palette: { fur: '#70e000', light: '#ccff99', ear: '#2b9348', blush: '#ff85b3', collar: '#63c7ff' },
+        bark: '三隻眼已經睇穿你中路啦！',
+        vsQuotes: ['宇宙霸主出巡，中路牌面一覽無遺！', '三隻眼睇住，主人飄高啲都冇事！']
+      }
+    ];
+
+    function isBossDogUnlocked(id) {
+      return (G.records && Array.isArray(G.records.defeatedBossIds)) ? G.records.defeatedBossIds.includes(id) : false;
+    }
+
+    function getPlayableDogById(id) {
+      return PLAYER_DOGS.find(d => d.id === id)
+        || UNLOCKABLE_BOSS_DOGS.find(d => d.id === id)
+        || PLAYER_DOGS[0];
+    }
+
     const STAGES = [
       {
         id: 1, name: '街景', badge: '1.街景', cssClass: 'stage-1', defaultLv: 1,
@@ -2736,6 +2920,29 @@
       const p = palette || PLAYER_DOGS[0].palette;
       const f = frame % 2;
       const helmetOn = forceHelmet !== null ? forceHelmet : isSpaceHelmetActive();
+      // Standalone custom full-body BOSS sprites (Cerberus, Pharaoh Cat, Alien 3-Eyed Dog, Bone Dog)
+      if (breedStyle === 'boss_cerberus' || breedStyle === 'boss_pharaoh_cat' || breedStyle === 'boss_alien' || breedStyle === 'boss_bone') {
+        const inner = buildEnemyFullBodySvg(breedStyle, p, f)
+          .replace(/^<svg[^>]*>/, '')
+          .replace(/<\/svg>$/, '');
+        const vb = breedStyle === 'boss_cerberus' ? '0 0 28 22' : (breedStyle === 'boss_alien' ? '0 0 24 22' : '0 0 24 20');
+        const bobY = pose === 'run' ? (f === 0 ? -1 : 1) : (pose === 'bark' ? -1 : 0);
+        const barkWave = pose === 'bark'
+          ? (f === 0 ? `<rect x="21" y="4" width="1" height="3" fill="#fee761"/><rect x="23" y="3" width="1" height="5" fill="#feae34"/>` : `<rect x="22" y="3" width="1" height="5" fill="#fee761"/>`)
+          : '';
+        return `<svg viewBox="${vb}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" style="overflow:visible;">
+          <g transform="translate(0, ${bobY})">${inner}</g>
+          ${barkWave}
+          ${helmetOn ? buildRoundHelmetOverlay(17, 7, 5.8) : ''}
+        </svg>`;
+      }
+      // Accessories for dog-shaped playable BOSSes (sunglasses+gold chain, pink bow, robo visor)
+      const bossAccessory = (hx, hy) => {
+        if (breedStyle === 'boss_street') return `<rect x="${hx + 2}" y="${hy + 1}" width="5" height="2" fill="#181425"/><rect x="${hx + 3}" y="${hy + 1}" width="2" height="1" fill="#63c7ff"/><rect x="${hx}" y="${hy + 5}" width="6" height="2" fill="#fee761"/>`;
+        if (breedStyle === 'boss_poodle') return `<rect x="${hx}" y="${hy - 2}" width="7" height="3" fill="#ffffff"/><rect x="${hx + 3}" y="${hy - 2}" width="4" height="2" fill="#ff66a3"/>`;
+        if (breedStyle === 'boss_robo') return `<rect x="${hx + 2}" y="${hy - 3}" width="2" height="3" fill="#00e5ff"/><rect x="${hx + 2}" y="${hy + 1}" width="5" height="2" fill="#181425"/><rect x="${hx + 3}" y="${hy + 1}" width="2" height="1" fill="#00e5ff"/>`;
+        return '';
+      };
       const isCorgi = breedStyle === 'corgi';
       const isGolden = breedStyle === 'golden';
       const isHusky = breedStyle === 'husky';
@@ -2799,6 +3006,7 @@
           <rect x="13" y="${bodyY - 6}" width="1" height="1" fill="#ffffff"/>
           <rect x="14" y="${bodyY - 4}" width="1" height="1" fill="${p.blush}"/>
           ${f === 1 ? `<rect x="16" y="${bodyY - 2}" width="2" height="1" fill="#ff7799"/>` : ''}
+          ${bossAccessory(9, bodyY - 7)}
           ${helmetOn ? buildRoundHelmetOverlay(14, bodyY - 5, 5.6) : ''}
         </svg>`;
       }
@@ -2890,6 +3098,7 @@
         <rect x="17" y="${bodyY - 3}" width="2" height="2" fill="${isHusky ? '#63c7ff' : '#181425'}"/>
         <rect x="17" y="${bodyY - 3}" width="1" height="1" fill="#fff"/>
         <rect x="19" y="${bodyY + 1}" width="2" height="1" fill="#ff7799"/>
+        ${bossAccessory(14, bodyY - 4)}
         ${helmetOn ? buildRoundHelmetOverlay(17.5, bodyY - 2, 5.5) : ''}
       </svg>`;
     }
@@ -2983,7 +3192,7 @@
       } else if (style === 'boss_robo' || style === 'robo_mini') {
         extra = `<rect x="12" y="1" width="2" height="3" fill="#00e5ff"/><rect x="13" y="6" width="4" height="2" fill="#181425"/><rect x="14" y="6" width="2" height="1" fill="#00e5ff"/>`;
       }
-      const baseSvg = buildPoseDogSvg(p, 'sit', f, style);
+      const baseSvg = buildPoseDogSvg(p, 'sit', f, 'shiba', false);
       if (!extra) return baseSvg;
       return baseSvg.replace('</svg>', `${extra}</svg>`);
     }
@@ -3535,7 +3744,7 @@
         // Also animate cutscene dog & washing owner if active
         const csDog = document.getElementById('csDogSlot');
         if (csDog && csDog.dataset.pose) {
-          const myDog = PLAYER_DOGS.find(d => d.id === G.selectedDogId) || PLAYER_DOGS[0];
+          const myDog = getPlayableDogById(G.selectedDogId);
           csDog.innerHTML = buildPoseDogSvg(myDog.palette, csDog.dataset.pose, G.animFrame, myDog.style);
         }
         const csOwner = document.getElementById('csOwnerSlot');
@@ -3545,7 +3754,7 @@
         // Also animate cover runway selected dog if on cover screen
         const coverDog = document.getElementById('coverRunDog');
         if (coverDog && document.getElementById('coverScreen')?.classList.contains('active')) {
-          const myDog = PLAYER_DOGS.find(d => d.id === G.selectedDogId) || PLAYER_DOGS[0];
+          const myDog = getPlayableDogById(G.selectedDogId);
           coverDog.innerHTML = buildPoseDogSvg(myDog.palette, 'run', G.animFrame, myDog.style);
         }
       }, 280);
@@ -3606,7 +3815,7 @@
     let vsSplashDoneCb = null;
 
     function pickPlayerVsQuote(dogId) {
-      const d = PLAYER_DOGS.find(x => x.id === dogId) || PLAYER_DOGS[0];
+      const d = getPlayableDogById(dogId);
       const list = d.vsQuotes || [d.bark];
       return list[Math.floor(Math.random() * list.length)];
     }
@@ -3757,7 +3966,7 @@
     ];
 
     function buildIntroSceneHtml(idx, frame) {
-      const myDog = PLAYER_DOGS.find(d => d.id === G.selectedDogId) || PLAYER_DOGS[0];
+      const myDog = getPlayableDogById(G.selectedDogId);
       const f = frame % 2;
 
       // Rich 16-bit Cozy Living Room Backdrop (Window+Curtains, Clock, Dog Portrait, Shelf, Sofa, Floor Lamp, Plant, Dog Bed, Door+Leash!)
@@ -4008,7 +4217,7 @@
       document.getElementById('recBestStage').textContent = `第${G.records.bestStage || 1}關`;
       document.getElementById('recDex').textContent = `${(G.records.defeatedBossIds || []).length}/${STAGES.length}`;
 
-      const myDog = PLAYER_DOGS.find(d => d.id === G.selectedDogId) || PLAYER_DOGS[0];
+      const myDog = getPlayableDogById(G.selectedDogId);
       document.getElementById('selectedSkillBar').innerHTML = `<b>${myDog.name}（${myDog.breed}）專屬技能 · ${myDog.skillName}</b><br/>${myDog.skillDesc}`;
 
       const loginBtn = document.getElementById('btnCoverLogin');
@@ -4064,6 +4273,40 @@
           renderCover();
         };
         picker.appendChild(btn);
+      }
+
+      // Render Unlockable BOSS Partner Picker (7 stage BOSSes — unlocked once defeated!)
+      const bossPicker = document.getElementById('coverBossPicker');
+      if (bossPicker) {
+        const unlockedCount = UNLOCKABLE_BOSS_DOGS.filter(b => isBossDogUnlocked(b.id)).length;
+        bossPicker.innerHTML = `<div class="boss-parade-lbl">${pxIcon('crown')} 通關解鎖 BOSS 夥伴（保留專屬技能！） ${unlockedCount}/7</div>`;
+        for (const b of UNLOCKABLE_BOSS_DOGS) {
+          const unlocked = isBossDogUnlocked(b.id);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `boss-pick-btn ${unlocked ? 'unlocked' : 'locked'} ${b.id === G.selectedDogId ? 'selected' : ''}`;
+          btn.title = unlocked ? `${b.name}（${b.skillName}）` : `擊敗第 ${b.stageNum} 關 BOSS 後解鎖`;
+          btn.innerHTML = `
+            <div class="boss-pick-thumb ${unlocked ? '' : 'boss-silhouette'}">
+              ${renderPortraitHtml(b.id, b.style, b.palette, unlocked ? b.name : '???')}
+              ${unlocked ? '' : '<span class="boss-q-mark" style="font-size:15px;">?</span>'}
+            </div>
+            <span class="boss-pick-name">${unlocked ? b.name : `關${b.stageNum}?`}</span>
+          `;
+          btn.onclick = () => {
+            if (!unlocked) {
+              SFX.defeat();
+              showToast(`擊敗第 ${b.stageNum} 關 BOSS 即可解鎖並帶佢出街遛狗！`, 2400);
+              return;
+            }
+            SFX.bark();
+            G.selectedDogId = b.id;
+            G.records.dogId = b.id;
+            saveRecords(G.records);
+            renderCover();
+          };
+          bossPicker.appendChild(btn);
+        }
       }
     }
 
@@ -4264,7 +4507,7 @@
           <thead><tr><th>#</th><th>遛狗達人</th><th>狗狗</th><th>最高關</th><th>最遠距離</th></tr></thead>
           <tbody>
             ${rows.map((r, idx) => {
-              const d = PLAYER_DOGS.find(x => x.id === r.dogId) || PLAYER_DOGS[0];
+              const d = getPlayableDogById(r.dogId);
               const rCls = idx === 0 ? 'lb-rank-1' : (idx === 1 ? 'lb-rank-2' : (idx === 2 ? 'lb-rank-3' : ''));
               return `<tr class="${rCls}">
                 <td>${idx + 1}</td>
@@ -4501,7 +4744,7 @@
       const duo = document.getElementById('csDuo');
       const fx = document.getElementById('csFx');
       const bottle = document.getElementById('csWaterBottle');
-      const myDog = PLAYER_DOGS.find(d => d.id === G.selectedDogId) || PLAYER_DOGS[0];
+      const myDog = getPlayableDogById(G.selectedDogId);
 
       post.innerHTML = buildLamppostSvg(stageObj.id);
       post.style.opacity = '1';
@@ -4568,7 +4811,7 @@
       const caption = document.getElementById('cutsceneCaption');
       const post = document.getElementById('csLamppost');
       const duo = document.getElementById('csDuo');
-      const myDog = PLAYER_DOGS.find(d => d.id === G.selectedDogId) || PLAYER_DOGS[0];
+      const myDog = getPlayableDogById(G.selectedDogId);
       const t = sprintTier || { tier: 1, title: '大步跑', icon: 'paw' };
 
       post.style.opacity = '0';
@@ -4616,7 +4859,7 @@
       const caption = document.getElementById('cutsceneCaption');
       const post = document.getElementById('csLamppost');
       const duo = document.getElementById('csDuo');
-      const myDog = PLAYER_DOGS.find(d => d.id === G.selectedDogId) || PLAYER_DOGS[0];
+      const myDog = getPlayableDogById(G.selectedDogId);
       const t = sprintTier || { tier: 2, title: '勁力跑' };
 
       post.style.opacity = '0';
@@ -5082,17 +5325,23 @@
       G.isBossBattle = isBoss;
       G.matchBuffs = { treatActive: false, leashActive: false, peekedSlots: {}, slotHints: {}, rowClue: '', huskyUsed: false };
       G.bossState.undeadUsed = false;
+      G.bossState.playerUndeadUsed = false;
       G.bossState.thirdEyeUsed = false;
       G.bossState.catSpecial = { usedWin: false, usedDraw: false };
       G.bossState.skillNote = '';
 
-      const myDog = PLAYER_DOGS.find(d => d.id === G.selectedDogId) || PLAYER_DOGS[0];
+      const myDog = getPlayableDogById(G.selectedDogId);
+      const playerIsPharaohCat = myDog.id === 'boss_egypt';
       G.match = createMatchState(
         level, maxRounds,
-        { dogId: myDog.id, style: myDog.style, palette: myDog.palette, name: myDog.name, catChaos: false },
+        { dogId: myDog.id, style: myDog.style, palette: myDog.palette, name: myDog.name, catChaos: playerIsPharaohCat },
         { dogId: enemy.id, style: enemy.style, palette: enemy.palette, name: enemy.name, catChaos: !!enemy.catChaos }
       );
-      // Boss 7 (Alien 3-Eyed Dog): secretly adds +1 hidden DRAW card to its deck (NOT shown on lightboard!)
+      // Playable Boss 7 (Alien 3-Eyed Dog): secretly adds +1 hidden DRAW card to player's deck!
+      if (myDog.id === 'boss_space') {
+        G.match.seats[0].deck.push('DRAW');
+      }
+      // Enemy Boss 7 (Alien 3-Eyed Dog): secretly adds +1 hidden DRAW card to its deck (NOT shown on lightboard!)
       if (isBoss && enemy.skillId === 'thirdEye') {
         G.match.seats[1].deck.push('DRAW');
       }
@@ -5235,6 +5484,62 @@
         // Also attach a whole-row deduction clue on Stage 1 Minion 3 (paired with prob hint for rich learning!)
         if (enemy.id === 'm1_3') {
           G.matchBuffs.rowClue = buildRowLogicHint(m.seats[1].committed, m.level);
+        }
+      }
+
+      // ===== PLAYABLE UNLOCKED BOSS PARTNER SKILLS (retain authentic BOSS powers!) =====
+      if (!m.suddenDeath && m.seats[1].committed) {
+        const myId = G.selectedDogId;
+        if (myId === 'boss_street') {
+          // 流浪狗大佬：街頭叫囂擾敵，曝光敵方 1 格出牌線索（小弟直接透視，BOSS 二選一）
+          const sIdx = Math.floor(Math.random() * 3);
+          if (!G.isBossBattle) G.matchBuffs.peekedSlots[sIdx] = true;
+          else G.matchBuffs.slotHints[sIdx] = buildSlotHintForCard(m.seats[1].committed[sIdx], 'eitherOr');
+          showBubble('player', '喂！呢條街我話事，快啲俾大佬睇牌！', 2200);
+        } else if (myId === 'boss_park') {
+          // 白色貴婦狗：貴婦心理戰，免費 1 格機率推測（獲勝另 +0.3 km）
+          const sIdx = Math.floor(Math.random() * 3);
+          if (!G.matchBuffs.peekedSlots[sIdx]) {
+            G.matchBuffs.slotHints[sIdx] = buildSlotHintForCard(m.seats[1].committed[sIdx], 'prob');
+          }
+          showBubble('player', '哼～本小姐一眼就看穿你嘅小心思！', 2200);
+        } else if (myId === 'boss_tech') {
+          // 機械狗：AI 機率分析雷達，100% 必出整行嗅覺推理＋對手牌庫精準百分比！
+          const ec = countDeck(m.seats[1].deck);
+          const et = Math.max(1, m.seats[1].deck.length);
+          const pctStr = m.seats[1].catChaos
+            ? '敵方為貓貓無法掃描牌庫'
+            : `對手剩牌 紅${Math.round(ec.R / et * 100)}% 藍${Math.round(ec.B / et * 100)}% 綠${Math.round(ec.G / et * 100)}%`;
+          const baseClue = buildRowLogicHint(m.seats[1].committed, m.level);
+          G.matchBuffs.rowClue = `AI雷達：${pctStr} · ${baseClue.replace(/^嗅覺推理：/, '')}`;
+        } else if (myId === 'boss_hell') {
+          // 地獄三頭犬：三頭極速思考，直接透視對手 ① 左路（+ 獲勝 +0.4 km，但出牌限時 10 秒！）
+          G.matchBuffs.peekedSlots[0] = true;
+          if (!G.isBossBattle || !enemy || enemy.skillId !== 'tripleSpeed') {
+            clearInterval(G.bossState.speedTimer);
+            G.bossState.speedSecsLeft = 10;
+            const el = document.getElementById('pvpTimer');
+            if (el) { el.textContent = '🔥 10s'; el.classList.add('show'); el.classList.remove('warn'); }
+            G.bossState.speedTimer = setInterval(() => {
+              if (!G.match || G.matchOver || G.revealing || G.cutsceneActive) return;
+              G.bossState.speedSecsLeft--;
+              if (el) {
+                el.textContent = `🔥 ${Math.max(0, G.bossState.speedSecsLeft)}s`;
+                el.classList.toggle('warn', G.bossState.speedSecsLeft <= 4);
+              }
+              if (G.bossState.speedSecsLeft <= 0) {
+                clearInterval(G.bossState.speedTimer); G.bossState.speedTimer = null;
+                if (!G.match.seats[0].committed) {
+                  showToast('三頭極速思考！10 秒時間到自動衝刺出牌！', 2000);
+                  autoFillSlots();
+                  lockPlayerPlay();
+                }
+              }
+            }, 1000);
+          }
+        } else if (myId === 'boss_space') {
+          // 外星三眼狗：第三隻眼透視，每回合直接看穿對手 ② 中路！
+          G.matchBuffs.peekedSlots[1] = true;
         }
       }
     }
@@ -5421,8 +5726,8 @@
 
       el.innerHTML = `
         <div class="lb-side player">
-          <div class="lb-label"><span class="lb-tag me">${pxIcon('dog')} 我方</span> 剩 <span style="color:var(--blue-light)">${myOn}</span>/${myLamps.length}</div>
-          <div class="lb-lamps">${renderLamps(myLamps, false)}</div>
+          <div class="lb-label"><span class="lb-tag me">${me.catChaos ? `${pxIcon('cat')} 法佬貓` : `${pxIcon('dog')} 我方`}</span> ${me.catChaos ? '<span style="color:#fee761">三色無限!</span>' : `剩 <span style="color:var(--blue-light)">${myOn}</span>/${myLamps.length}`}</div>
+          <div class="lb-lamps">${renderLamps(myLamps, !!me.catChaos)}</div>
         </div>
         <div class="lb-divider">${m.suddenDeath ? `${pxIcon('bolt')}SD` : 'VS'}</div>
         <div class="lb-side enemy">
@@ -5551,19 +5856,30 @@
       }
 
       const avail = countDeck(me.deck);
-      if (!me.committed) for (const c of G.placedSlots) if (c && avail[c] > 0) avail[c]--;
-      const totalAvail = Object.values(avail).reduce((a, b) => a + b, 0);
-      document.getElementById('handCountText').textContent = `可用手牌：${totalAvail} 張`;
+      if (me.catChaos) {
+        // Playable Pharaoh Cat: unlimited R/B/G cards, while WIN & DRAW remain capped at 1 each per match!
+        avail.R = 99; avail.B = 99; avail.G = 99;
+        const usedHist = countDeck(me.playedHistory);
+        avail.WIN = m.level === 2 ? Math.max(0, 1 - usedHist.WIN) : 0;
+        avail.DRAW = m.level === 2 ? Math.max(0, 1 - usedHist.DRAW) : 0;
+        if (!me.committed) for (const c of G.placedSlots) if ((c === 'WIN' || c === 'DRAW') && avail[c] > 0) avail[c]--;
+        document.getElementById('handCountText').textContent = '法老無規則：三色無限出！';
+      } else {
+        if (!me.committed) for (const c of G.placedSlots) if (c && avail[c] > 0) avail[c]--;
+        const totalAvail = Object.values(avail).reduce((a, b) => a + b, 0);
+        document.getElementById('handCountText').textContent = `可用手牌：${totalAvail} 張`;
+      }
 
       const hasSpecial = avail.WIN > 0 || avail.DRAW > 0 || m.level === 2;
       const order = hasSpecial ? ['R', 'B', 'G', 'WIN', 'DRAW'] : ['R', 'B', 'G'];
       for (const code of order) {
         const cnt = avail[code];
         if (cnt <= 0 && m.level === 1 && (code === 'WIN' || code === 'DRAW')) continue;
-        const disabled = isLocked || cnt <= 0 || G.placedSlots.indexOf(null) === -1;
+        const isInfinite = me.catChaos && (code === 'R' || code === 'B' || code === 'G');
+        const disabled = isLocked || (!isInfinite && cnt <= 0) || G.placedSlots.indexOf(null) === -1;
         const wrap = document.createElement('div');
         wrap.className = `hand-card ${disabled ? 'disabled' : ''}`;
-        wrap.innerHTML = `${cardHtml(code)}<span class="count-badge">×${cnt}</span>`;
+        wrap.innerHTML = `${cardHtml(code)}<span class="count-badge">${isInfinite ? '∞' : `×${cnt}`}</span>`;
         wrap.onclick = () => {
           if (ignoreNextClick || disabled) return;
           const slotIdx = G.placedSlots.indexOf(null);
@@ -5596,7 +5912,13 @@
       if (!m || G.cutsceneActive || G.revealing || G.matchOver || m.seats[mySeatIdx()].committed) return;
       SFX.click();
       if (m.suddenDeath) { G.sdSelected = ['R', 'B', 'G'][Math.floor(Math.random() * 3)]; renderClashBoard(); return; }
-      const rem = removeCardsFromDeck(m.seats[mySeatIdx()].deck, G.placedSlots.filter(Boolean));
+      const me = m.seats[mySeatIdx()];
+      if (me.catChaos) {
+        for (let i = 0; i < 3; i++) if (!G.placedSlots[i]) G.placedSlots[i] = ['R', 'B', 'G'][Math.floor(Math.random() * 3)];
+        renderLightboard(); renderClashBoard(); renderHandTray();
+        return;
+      }
+      const rem = removeCardsFromDeck(me.deck, G.placedSlots.filter(Boolean));
       if (!rem) return;
       const pool = shuffleCopy(rem);
       for (let i = 0; i < 3; i++) if (!G.placedSlots[i] && pool.length) G.placedSlots[i] = pool.shift();
@@ -5683,8 +6005,9 @@
 
       let status = evaluateMatchProgress(m.seats[0].roundWins, m.seats[1].roundWins, m.round, m.maxRounds);
 
-      // Boss 4 (Bone Dog): "Already Died Once" — even if it loses normal rounds, forces Sudden Death!
+      // Enemy Boss 4 (Bone Dog): "Already Died Once" — even if it loses normal rounds, forces Sudden Death!
       let undeadTriggered = false;
+      let playerUndeadTriggered = false;
       if (
         G.mode === 'solo' && G.isBossBattle && G.currentEnemy &&
         G.currentEnemy.skillId === 'undead' && status === 'PLAYER_WIN' && !G.bossState.undeadUsed
@@ -5692,6 +6015,15 @@
         G.bossState.undeadUsed = true;
         status = 'SUDDEN_DEATH';
         undeadTriggered = true;
+      }
+      // Playable Boss 4 (Bone Dog): player ALSO keeps "Already Died Once" resurrection!
+      if (
+        G.mode === 'solo' && G.selectedDogId === 'boss_grave' &&
+        status === 'ENEMY_WIN' && !G.bossState.playerUndeadUsed
+      ) {
+        G.bossState.playerUndeadUsed = true;
+        status = 'SUDDEN_DEATH';
+        playerUndeadTriggered = true;
       }
 
       if (isSilentReplay) { finalizeTurnTransition(status); return; }
@@ -5725,11 +6057,13 @@
             const mLbl = getMinionLabel(getCurrentStageObj());
             const title = undeadTriggered
               ? '骨頭狗復活！已經死過一次！'
-              : (myRoundRes === 1
-                ? (m.maxRounds === 1 ? `${mLbl}擊退成功！` : `ROUND ${m.round} 勝利！`)
-                : (myRoundRes === -1 ? (m.maxRounds === 1 ? `被${mLbl}嚇退了…` : `ROUND ${m.round} 落敗…`) : '本回合打和！'));
-            const sub = undeadTriggered
-              ? '就算輸了也要拖你入「三色必死局」定生死！'
+              : (playerUndeadTriggered
+                ? '我方骨頭狗復活！已經死過一次！'
+                : (myRoundRes === 1
+                  ? (m.maxRounds === 1 ? `${mLbl}擊退成功！` : `ROUND ${m.round} 勝利！`)
+                  : (myRoundRes === -1 ? (m.maxRounds === 1 ? `被${mLbl}嚇退了…` : `ROUND ${m.round} 落敗…`) : '本回合打和！')));
+            const sub = (undeadTriggered || playerUndeadTriggered)
+              ? '就算輸了也要拖對方入「三色必死局」定生死！'
               : (status === 'SUDDEN_DEATH' ? '平手！進入 三色必死局！' : (m.maxRounds === 3 ? `目前比分 ${m.seats[myIdx].roundWins} : ${m.seats[oppIdx].roundWins}` : ''));
             showCutin(title, sub, 1250);
             setTimeout(() => {
@@ -5857,6 +6191,14 @@
         extra += 0.5;
         notes.push('柯基必死局絕境 +0.5 km');
       }
+      if (G.selectedDogId === 'boss_park') {
+        extra += 0.3;
+        notes.push('貴婦狗優雅步伐 +0.3 km');
+      }
+      if (G.selectedDogId === 'boss_hell') {
+        extra += 0.4;
+        notes.push('三頭犬極速獎勵 +0.4 km');
+      }
       if (G.matchBuffs.treatActive) {
         extra += 0.4;
         notes.push('狗零食 +0.4 km');
@@ -5941,11 +6283,15 @@
         const sprintTier = computeSprintTier(m, mySeatIdx());
         const { total, notes } = computeWinKmBonus(enemy.kmWin, m.suddenDeath, sprintTier);
         G.distanceKm = Number((G.distanceKm + total).toFixed(1));
-        if (!G.records.defeatedBossIds.includes(enemy.id)) G.records.defeatedBossIds.push(enemy.id);
+        const newlyUnlockedBoss = !G.records.defeatedBossIds.includes(enemy.id);
+        if (newlyUnlockedBoss) G.records.defeatedBossIds.push(enemy.id);
         const drop = grantRandomWalkItem(); // BOSS always drops 1 item!
         updatePersistentSoloRecords();
         if (enemy.defeatQuote) showBubble('enemy', enemy.defeatQuote, 3200);
-        const tierBanner = `<div class="sprint-tier-badge ${sprintTier.cls}">${pxIcon(sprintTier.icon)} <span>${sprintTier.reason} → ${sprintTier.title}！</span></div>`;
+        const unlockBanner = newlyUnlockedBoss
+          ? `<div style="margin:6px 0;padding:7px 9px;background:#3d243b;border:2px solid var(--gold-light);color:var(--gold-light);font-size:12px;font-weight:900;">${pxIcon('crown')} 新夥伴解鎖！下次開局可選擇【${enemy.name}】出街遛狗並保留其 BOSS 技能！</div>`
+          : '';
+        const tierBanner = `<div class="sprint-tier-badge ${sprintTier.cls}">${pxIcon(sprintTier.icon)} <span>${sprintTier.reason} → ${sprintTier.title}！</span></div>${unlockBanner}`;
 
         const bossQuoteBox = enemy.defeatQuote ? `
           <div style="display:flex;align-items:center;gap:8px;background:#141120;border:2px solid var(--red-light);padding:8px;margin:8px 0;">
@@ -6073,7 +6419,7 @@
     function openPvpLobby(prefillCode) {
       SFX.click(); PVP.inLobby = true; showScreen('pvpScreen');
       const nickInput = document.getElementById('pvpNickInput');
-      if (!nickInput.value) nickInput.value = G.records.nick || (PLAYER_DOGS.find(d => d.id === G.selectedDogId)?.name + '主人');
+      if (!nickInput.value) nickInput.value = G.records.nick || (getPlayableDogById(G.selectedDogId).name + '主人');
       const configured = isFirebaseConfigured() && !!pvpDb;
       document.getElementById('pvpConfigWarn').style.display = configured ? 'none' : 'flex';
       if (prefillCode) { document.getElementById('pvpCodeInput').value = prefillCode; document.getElementById('inviteJoinBox').style.display = 'block'; }
@@ -6209,7 +6555,7 @@
       const box = document.getElementById('pvpSeatCards');
       const renderSeat = (s, idx) => {
         if (!s) return `<div class="seat-box"><div style="font-size:28px;">⏳</div><div style="font-size:12px;color:#9badb7;">等待對手加入…</div></div>`;
-        const d = PLAYER_DOGS.find(x => x.id === s.dogId) || PLAYER_DOGS[0];
+        const d = getPlayableDogById(s.dogId);
         return `<div class="seat-box ${s.ready ? 'ready' : ''} ${idx === PVP.mySeat ? 'me' : ''}">
           <div style="width:52px;height:52px;border:2px solid #000;overflow:hidden;">${renderPortraitHtml(d.id, d.style, d.palette, d.name)}</div>
           <div style="font-size:13px;font-weight:900;">${s.name}</div>
@@ -6236,8 +6582,8 @@
     function startPvpMatchFromRoom(data) {
       PVP.active = true; G.mode = 'pvp'; G.isBossBattle = false;
       setGameSeed(data.seed || 12345);
-      const d0 = PLAYER_DOGS.find(x => x.id === data.seats[0].dogId) || PLAYER_DOGS[0];
-      const d1 = PLAYER_DOGS.find(x => x.id === data.seats[1].dogId) || PLAYER_DOGS[1];
+      const d0 = getPlayableDogById(data.seats[0].dogId);
+      const d1 = getPlayableDogById(data.seats[1].dogId);
       G.match = createMatchState(data.level || 1, 3,
         { dogId: d0.id, style: d0.style, palette: d0.palette, name: data.seats[0].name },
         { dogId: d1.id, style: d1.style, palette: d1.palette, name: data.seats[1].name }
@@ -6343,7 +6689,7 @@
       if (!PVP.active) {
         SFX.bark();
         setPlayerBattlePose('bark', 'stand', 800);
-        const myDog = PLAYER_DOGS.find(d => d.id === G.selectedDogId) || PLAYER_DOGS[0];
+        const myDog = getPlayableDogById(G.selectedDogId);
         showBubble('player', myDog.bark, 1600);
         return;
       }
