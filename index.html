@@ -1125,6 +1125,17 @@
       transition: opacity 0.2s, transform 0.2s, filter 0.2s;
       flex: 0 0 auto;
     }
+    .lamp.lamp-cat {
+      width: 14px;
+      height: 14px;
+      border: none;
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lamp.lamp-cat::after { display: none; }
+    .lamp.lamp-cat svg { width: 100%; height: 100%; display: block; }
     .lamp::after {
       content: '';
       position: absolute;
@@ -1164,6 +1175,7 @@
     }
     @media (max-width: 430px) {
       .lamp { width: 11px; height: 11px; border-width: 1.5px; }
+      .lamp.lamp-cat { width: 12px; height: 12px; }
       .lb-lamps { gap: 2px; }
       .lightboard { padding: 3px 5px; gap: 4px; }
     }
@@ -5311,10 +5323,16 @@
         ? buildSideLampStates(m.level, [], [], 0).map(l => ({ ...l, state: 'off' }))
         : buildSideLampStates(m.level, opp.playedHistory, [], 0);
 
-      const renderLamps = (arr) => arr.map(l => {
-        const title = `${CARD_META[l.code].name}（${l.state === 'off' ? '已出／未知·關燈' : (l.state === 'pending' ? '準備出牌' : '剩餘·亮燈')}）`;
-        return `<span class="lamp c-${l.code} ${l.state === 'off' ? 'off' : (l.state === 'pending' ? 'pending' : '')}" title="${title}"></span>`;
-      }).join('');
+      const catHeadLampSvg = `<svg viewBox="0 0 9 9" shape-rendering="crispEdges"><rect x="1" y="0" width="2" height="2" fill="#4b4466"/><rect x="6" y="0" width="2" height="2" fill="#4b4466"/><rect x="0" y="2" width="9" height="6" fill="#4b4466"/><rect x="1" y="8" width="7" height="1" fill="#4b4466"/><rect x="1" y="1" width="1" height="1" fill="#181425"/><rect x="7" y="1" width="1" height="1" fill="#181425"/><rect x="1" y="2" width="7" height="6" fill="#181425"/><rect x="2" y="4" width="1" height="2" fill="#fee761"/><rect x="6" y="4" width="1" height="2" fill="#fee761"/><rect x="4" y="5" width="1" height="1" fill="#ff7799"/></svg>`;
+      const renderLamps = (arr, isCatChaos = false) => {
+        if (isCatChaos) {
+          return arr.map(() => `<span class="lamp lamp-cat" title="貓貓無視規則·無法猜測！">${catHeadLampSvg}</span>`).join('');
+        }
+        return arr.map(l => {
+          const title = `${CARD_META[l.code].name}（${l.state === 'off' ? '已出／未知·關燈' : (l.state === 'pending' ? '準備出牌' : '剩餘·亮燈')}）`;
+          return `<span class="lamp c-${l.code} ${l.state === 'off' ? 'off' : (l.state === 'pending' ? 'pending' : '')}" title="${title}"></span>`;
+        }).join('');
+      };
 
       const myOn = myLamps.filter(l => l.state !== 'off').length;
       const oppOn = oppLamps.filter(l => l.state !== 'off').length;
@@ -5322,12 +5340,12 @@
       el.innerHTML = `
         <div class="lb-side player">
           <div class="lb-label"><span class="lb-tag me">${pxIcon('dog')} 我方</span> 剩 <span style="color:var(--blue-light)">${myOn}</span>/${myLamps.length}</div>
-          <div class="lb-lamps">${renderLamps(myLamps)}</div>
+          <div class="lb-lamps">${renderLamps(myLamps, false)}</div>
         </div>
         <div class="lb-divider">${m.suddenDeath ? `${pxIcon('bolt')}SD` : 'VS'}</div>
         <div class="lb-side enemy">
-          <div class="lb-label">${opp.catChaos ? '<span style="color:#b8c4dc">??? 規則無視</span>' : `剩 <span style="color:var(--red-light)">${oppOn}</span>/${oppLamps.length}`} <span class="lb-tag opp">${opp.catChaos ? `${pxIcon('cat')} 貓貓` : `${pxIcon('enemy')} 對手`}</span></div>
-          <div class="lb-lamps">${renderLamps(oppLamps)}</div>
+          <div class="lb-label">${opp.catChaos ? '<span style="color:#fee761">??? 貓貓無法猜</span>' : `剩 <span style="color:var(--red-light)">${oppOn}</span>/${oppLamps.length}`} <span class="lb-tag opp">${opp.catChaos ? `${pxIcon('cat')} 貓貓` : `${pxIcon('enemy')} 對手`}</span></div>
+          <div class="lb-lamps">${renderLamps(oppLamps, !!opp.catChaos)}</div>
         </div>
       `;
     }
