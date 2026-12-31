@@ -688,7 +688,7 @@
       position: absolute;
       left: -140px;
       pointer-events: none;
-      animation: easterTraverse 9.5s linear forwards, easterStomp 0.65s steps(2) infinite;
+      animation: easterTraverse 18s linear forwards, easterStomp 0.85s steps(2) infinite;
       filter: drop-shadow(0 3px 0 rgba(0,0,0,0.45));
     }
     @keyframes easterTraverse {
@@ -4446,7 +4446,7 @@
       node.innerHTML = egg.svg;
       layer.innerHTML = '';
       layer.appendChild(node);
-      setTimeout(() => { if (node.parentNode) node.remove(); }, 9800);
+      setTimeout(() => { if (node.parentNode) node.remove(); }, 18500);
     }
 
     function startEasterEggScheduler() {
