@@ -6444,10 +6444,16 @@
     const PVP = {
       active: false, inLobby: false, online: false, roomCode: null, mySeat: 0,
       roomRef: null, actionsRef: null, connectedRef: null, pendingSeq: -1, appliedSeq: 0,
+      appliedSeqSet: new Set(), _presenceBound: false,
       heartbeatTimer: null, disconnectDebounceTimer: null, graceTimer: null,
       turnTimer: null, turnSecsLeft: 60, roomData: null,
       actionQueue: [], processingQueue: false, replaying: false, lastEmoteSeen: Date.now()
     };
+
+    function computePvpActionSeq(seat, type, payload) {
+      if (type === 'COMMIT_SD') return 100 + (Number(payload?.sdRound) || 1) * 10 + Number(seat);
+      return (Number(payload?.round) || 1) * 10 + Number(seat);
+    }
 
     function initFirebaseLazy() {
       if (!window.__OFFICIAL_HOST__ || !isFirebaseConfigured() || typeof firebase === 'undefined') return false;
@@ -6531,7 +6537,7 @@
       PVP.roomCode = code; PVP.mySeat = seatIdx;
       PVP.roomRef = pvpDb.ref(`rooms/${code}`);
       PVP.actionsRef = PVP.roomRef.child('actions');
-      PVP.appliedSeq = 0; PVP.pendingSeq = -1; PVP.actionQueue = [];
+      PVP.appliedSeq = 0; PVP.appliedSeqSet = new Set(); PVP.pendingSeq = -1; PVP.actionQueue = [];
       try { sessionStorage.setItem('doggo_pvp_session', JSON.stringify({ code, seat: seatIdx })); } catch (e) {}
       document.getElementById('pvpEntryPanel').style.display = 'none';
       document.getElementById('pvpRoomPanel').style.display = 'flex';
@@ -6565,12 +6571,16 @@
     function setupPresenceHandlers() {
       if (!pvpDb || !PVP.roomRef) return;
       const myOnlineRef = PVP.roomRef.child(`seats/${PVP.mySeat}/online`);
+      if (PVP.connectedRef) PVP.connectedRef.off();
       PVP.connectedRef = pvpDb.ref('.info/connected');
       PVP.connectedRef.on('value', snap => { if (snap.val() === true) { myOnlineRef.onDisconnect().set(false); myOnlineRef.set(true); } });
       const reassert = () => { if (PVP.roomRef) { pvpGoOnline(); PVP.roomRef.child(`seats/${PVP.mySeat}/online`).set(true); } };
-      window.addEventListener('focus', reassert);
-      window.addEventListener('online', reassert);
-      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reassert(); });
+      if (!PVP._presenceBound) {
+        PVP._presenceBound = true;
+        window.addEventListener('focus', reassert);
+        window.addEventListener('online', reassert);
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reassert(); });
+      }
       clearInterval(PVP.heartbeatTimer);
       PVP.heartbeatTimer = setInterval(() => { if (PVP.roomRef && document.visibilityState === 'visible') reassert(); }, 15000);
     }
@@ -6636,7 +6646,7 @@
         { dogId: d1.id, style: d1.style, palette: d1.palette, name: data.seats[1].name }
       );
       G.placedSlots = [null, null, null]; G.sdSelected = null; G.revealing = false; G.matchOver = false;
-      PVP.appliedSeq = 0; PVP.pendingSeq = -1; PVP.actionQueue = [];
+      PVP.appliedSeq = 0; PVP.appliedSeqSet = new Set(); PVP.pendingSeq = -1; PVP.actionQueue = [];
 
       applyStageTheme(data.level === 2 ? STAGES[1] : STAGES[0]);
       BGM.play('boss');
@@ -6644,21 +6654,48 @@
       renderBattle();
       const meSeat = G.match.seats[mySeatIdx()];
       const oppSeat = G.match.seats[oppSeatIdx()];
-      showVsBattleIntro(
-        { ...meSeat, quote: pickPlayerVsQuote(meSeat.dogId) },
-        { ...oppSeat, quote: pickPlayerVsQuote(oppSeat.dogId) },
-        false,
-        () => startPvpTurnTimer()
-      );
+      const isRejoining = !!PVP.replaying;
+      if (!isRejoining) {
+        showVsBattleIntro(
+          { ...meSeat, quote: pickPlayerVsQuote(meSeat.dogId) },
+          { ...oppSeat, quote: pickPlayerVsQuote(oppSeat.dogId) },
+          false,
+          () => startPvpTurnTimer()
+        );
+      }
 
       PVP.actionsRef.off();
-      PVP.actionsRef.on('child_added', snap => {
-        const seq = Number(snap.key), act = snap.val();
-        if (!act || seq <= PVP.appliedSeq) return;
-        if (act.seat === oppSeatIdx()) cancelDisconnectGrace();
-        PVP.actionQueue.push({ seq, act });
-        processPvpActionQueue();
-      });
+      const bindLiveActions = () => {
+        PVP.actionsRef.on('child_added', snap => {
+          const seq = Number(snap.key), act = snap.val();
+          if (!act || PVP.appliedSeqSet.has(seq)) return;
+          if (act.seat === oppSeatIdx()) cancelDisconnectGrace();
+          PVP.actionQueue.push({ seq, act });
+          processPvpActionQueue();
+        });
+      };
+
+      if (isRejoining) {
+        // Silent 0ms replay of all past actions after F5 / Safari refresh!
+        PVP.actionsRef.once('value').then(snap => {
+          const all = snap.val() || {};
+          const keys = Object.keys(all).map(Number).sort((a, b) => a - b);
+          for (const seq of keys) {
+            if (all[seq] && !PVP.appliedSeqSet.has(seq)) {
+              PVP.appliedSeqSet.add(seq);
+              PVP.appliedSeq = Math.max(PVP.appliedSeq, seq);
+              applyGameAction(all[seq], true);
+            }
+          }
+          PVP.replaying = false;
+          renderBattle();
+          if (!G.matchOver) startPvpTurnTimer();
+          else handleMatchEnd();
+          bindLiveActions();
+        }).catch(() => { PVP.replaying = false; bindLiveActions(); });
+      } else {
+        bindLiveActions();
+      }
     }
 
     function processPvpActionQueue() {
@@ -6666,7 +6703,9 @@
       PVP.processingQueue = true;
       PVP.actionQueue.sort((a, b) => a.seq - b.seq);
       const item = PVP.actionQueue.shift();
-      PVP.appliedSeq = item.seq;
+      if (PVP.appliedSeqSet.has(item.seq)) { PVP.processingQueue = false; processPvpActionQueue(); return; }
+      PVP.appliedSeqSet.add(item.seq);
+      PVP.appliedSeq = Math.max(PVP.appliedSeq, item.seq);
       applyGameAction(item.act, PVP.replaying);
       if (PVP.roomRef && G.match) {
         const h = quickHash({ r: G.match.round, sd: G.match.sdRound, w0: G.match.seats[0].roundWins, w1: G.match.seats[1].roundWins });
@@ -6677,11 +6716,31 @@
 
     function pvpPushAction(seat, type, payload) {
       if (!PVP.actionsRef) return;
-      const nextSeq = PVP.appliedSeq + 1;
-      if (PVP.pendingSeq === nextSeq) return;
+      const nextSeq = computePvpActionSeq(seat, type, payload);
+      if (PVP.pendingSeq === nextSeq || PVP.appliedSeqSet.has(nextSeq)) return;
       PVP.pendingSeq = nextSeq;
       PVP.roomRef.child(`seats/${seat}/online`).set(true);
       PVP.actionsRef.child(String(nextSeq)).set({ seat, type, payload, ts: Date.now() }).finally(() => { PVP.pendingSeq = -1; });
+    }
+
+    async function tryAutoReconnectPvpSession() {
+      if (!pvpDb || !isFirebaseConfigured()) return false;
+      let saved = null;
+      try { saved = JSON.parse(sessionStorage.getItem('doggo_pvp_session') || 'null'); } catch (e) {}
+      if (!saved || !/^\d{4}$/.test(String(saved.code)) || (saved.seat !== 0 && saved.seat !== 1)) return false;
+      pvpGoOnline();
+      try {
+        const data = (await pvpDb.ref(`rooms/${saved.code}`).once('value')).val();
+        if (data && data.status === 'playing' && data.seats && data.seats[saved.seat]) {
+          PVP.replaying = true;
+          showToast(`🔄 已偵測到進行中的房號 ${saved.code}，自動重連中…`, 2400);
+          attachToRoom(saved.code, saved.seat);
+          return true;
+        }
+      } catch (e) {}
+      try { sessionStorage.removeItem('doggo_pvp_session'); } catch (e) {}
+      pvpGoOffline();
+      return false;
     }
 
     function startPvpTurnTimer() {
@@ -6815,6 +6874,7 @@
       assert('Seeded RNG deterministic', r1() === r2() && r1() === r2());
       PVP.active = true; PVP.mySeat = 1;
       assert('Perspective flip seat 1', mySeatIdx() === 1 && oppSeatIdx() === 0);
+      assert('Simultaneous PvP action seq collision-free', computePvpActionSeq(0, 'COMMIT_ROUND', { round: 1 }) !== computePvpActionSeq(1, 'COMMIT_ROUND', { round: 1 }) && computePvpActionSeq(0, 'COMMIT_SD', { sdRound: 1 }) !== computePvpActionSeq(1, 'COMMIT_SD', { sdRound: 1 }));
       PVP.active = false; PVP.mySeat = 0;
       assert('Host whitelist works', isHostAllowed('localhost', 'http:') && !isHostAllowed('mirror.bad.com', 'https:'));
 
@@ -6839,7 +6899,7 @@
     // 20. BOOTSTRAP
     // =========================================================================
     if (typeof window !== 'undefined' && typeof document !== 'undefined') {
-      window.addEventListener('DOMContentLoaded', () => {
+      window.addEventListener('DOMContentLoaded', async () => {
         enforceOfficialHost();
         hydrateStaticPixelIcons();
         initFirebaseLazy();
@@ -6850,6 +6910,8 @@
         const inviteRoom = params.get('room');
         if (inviteRoom && /^\d{4}$/.test(inviteRoom)) {
           openPvpLobby(inviteRoom);
+        } else if (await tryAutoReconnectPvpSession()) {
+          // Silently reconnected to active PvP match after F5 / mobile Safari reload!
         } else {
           // Play the 4-scene cozy-home-to-serious-battle pixel intro on open!
           playOpeningIntro(false);
