@@ -2608,9 +2608,28 @@
      *   - 'husky'     : Dark forehead mask + sharp wolf ears + bushy upright tail + tall legs
      *   - 'chihuahua' : Huge oversized ears + dainty tiny body
      */
-    function buildPoseDogSvg(palette, pose = 'sit', frame = 0, breedStyle = 'shiba') {
+    function isSpaceHelmetActive() {
+      return typeof G !== 'undefined' && G.mode === 'solo' && G.stageIdx === 6 && !document.getElementById('coverScreen')?.classList.contains('active') && !document.getElementById('introScreen')?.classList.contains('active');
+    }
+
+    function buildRoundHelmetOverlay(cx, cy, r) {
+      const collarW = (r * 1.25).toFixed(1);
+      const collarX = (cx - r * 0.625).toFixed(1);
+      const collarY = (cy + r - 1.1).toFixed(1);
+      const gx = (cx - r * 0.48).toFixed(1);
+      const gy = (cy - r * 0.52).toFixed(1);
+      return `<g shape-rendering="auto">
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="rgba(168,238,255,0.22)" stroke="#8be9fd" stroke-width="1.15"/>
+        <circle cx="${cx}" cy="${cy}" r="${(r - 0.7).toFixed(1)}" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="0.5"/>
+        <ellipse cx="${gx}" cy="${gy}" rx="${(r * 0.24).toFixed(1)}" ry="${(r * 0.14).toFixed(1)}" transform="rotate(-28 ${gx} ${gy})" fill="#ffffff" opacity="0.82"/>
+        <rect x="${collarX}" y="${collarY}" width="${collarW}" height="1.6" rx="0.6" fill="#c0cbdc" stroke="#262b44" stroke-width="0.45"/>
+      </g>`;
+    }
+
+    function buildPoseDogSvg(palette, pose = 'sit', frame = 0, breedStyle = 'shiba', forceHelmet = null) {
       const p = palette || PLAYER_DOGS[0].palette;
       const f = frame % 2;
+      const helmetOn = forceHelmet !== null ? forceHelmet : isSpaceHelmetActive();
       const isCorgi = breedStyle === 'corgi';
       const isGolden = breedStyle === 'golden';
       const isHusky = breedStyle === 'husky';
@@ -2674,6 +2693,7 @@
           <rect x="13" y="${bodyY - 6}" width="1" height="1" fill="#ffffff"/>
           <rect x="14" y="${bodyY - 4}" width="1" height="1" fill="${p.blush}"/>
           ${f === 1 ? `<rect x="16" y="${bodyY - 2}" width="2" height="1" fill="#ff7799"/>` : ''}
+          ${helmetOn ? buildRoundHelmetOverlay(14, bodyY - 5, 5.6) : ''}
         </svg>`;
       }
 
@@ -2693,6 +2713,7 @@
           <rect x="18" y="${headY + 2}" width="4" height="3" fill="${p.light}"/>
           <rect x="21" y="${headY + 3}" width="1" height="1" fill="#181425"/>
           <rect x="17" y="${headY + 1}" width="2" height="1" fill="#181425"/>
+          ${helmetOn ? buildRoundHelmetOverlay(17.5, headY + 2, 5.2) : ''}
         </svg>`;
       }
 
@@ -2714,6 +2735,7 @@
           <rect x="16" y="6" width="2" height="2" fill="${isHusky ? '#63c7ff' : '#181425'}"/>
           <rect x="16" y="6" width="1" height="1" fill="#fff"/>
           <rect x="16" y="8" width="2" height="1" fill="${p.blush}"/>
+          ${helmetOn ? buildRoundHelmetOverlay(16.8, 7, 5.4) : ''}
         </svg>`;
       }
 
@@ -2738,6 +2760,7 @@
           <rect x="20" y="6" width="1" height="1" fill="#181425"/>
           <rect x="15" y="6" width="2" height="2" fill="${isHusky ? '#63c7ff' : '#181425'}"/>
           <rect x="15" y="6" width="1" height="1" fill="#fff"/>
+          ${helmetOn ? buildRoundHelmetOverlay(16.2, 7.2, 5.5) : ''}
         </svg>`;
       }
 
@@ -2761,6 +2784,7 @@
         <rect x="17" y="${bodyY - 3}" width="2" height="2" fill="${isHusky ? '#63c7ff' : '#181425'}"/>
         <rect x="17" y="${bodyY - 3}" width="1" height="1" fill="#fff"/>
         <rect x="19" y="${bodyY + 1}" width="2" height="1" fill="#ff7799"/>
+        ${helmetOn ? buildRoundHelmetOverlay(17.5, bodyY - 2, 5.5) : ''}
       </svg>`;
     }
 
@@ -2858,7 +2882,8 @@
       return baseSvg.replace('</svg>', `${extra}</svg>`);
     }
 
-    function buildOwnerSvg(mode = 'stand', frame = 0) {
+    function buildOwnerSvg(mode = 'stand', frame = 0, forceHelmet = null) {
+      const helmetOn = forceHelmet !== null ? forceHelmet : isSpaceHelmetActive();
       if (mode === 'wash') {
         // Owner leaning slightly forward holding blue water bottle TILTED DOWNWARD pouring water at lamppost base!
         const dropOff = frame % 2 === 0 ? 0 : 2;
@@ -2869,6 +2894,7 @@
           <rect x="10" y="5" width="7" height="6" fill="#ffcca8"/>
           <rect x="15" y="7" width="1" height="1" fill="#181425"/>
           <rect x="15" y="9" width="2" height="1" fill="#e43b44"/>
+          ${helmetOn ? buildRoundHelmetOverlay(13, 6.8, 5.8) : ''}
           <!-- Torso leaning slightly forward -->
           <rect x="10" y="11" width="8" height="10" fill="#feae34"/>
           <rect x="12" y="13" width="4" height="6" fill="#fee761"/>
@@ -2936,6 +2962,7 @@
           <rect x="16" y="3" width="4" height="3" fill="#3a281e"/>
           <rect x="24" y="5" width="1" height="1" fill="#181425"/>
           <rect x="24" y="7" width="2" height="2" fill="#e43b44"/>
+          ${helmetOn ? buildRoundHelmetOverlay(22.5, 5.5, 5.2) : ''}
         </svg>`;
       }
       // Standing upright human (~1.8x taller than sitting dog!) holding leash
@@ -2950,6 +2977,7 @@
         <rect x="11" y="4" width="7" height="6" fill="#ffcca8"/>
         <rect x="15" y="6" width="1" height="1" fill="#181425"/>
         <rect x="15" y="8" width="2" height="1" fill="#e43b44"/>
+        ${helmetOn ? buildRoundHelmetOverlay(14, 6.2, 5.8) : ''}
         <!-- Hoodie Torso -->
         <rect x="10" y="10" width="8" height="10" fill="#feae34"/>
         <rect x="12" y="12" width="4" height="6" fill="#fee761"/>
@@ -4575,26 +4603,88 @@
         return `<svg width="216" height="216" viewBox="0 0 48 48" shape-rendering="crispEdges" class="galaxy-spin">${rects}</svg>`;
       }
       const galaxy = buildPixelGalaxySvg();
-      const blackHole = `<svg width="64" height="46" viewBox="0 0 24 18" shape-rendering="crispEdges">
-        <!-- Gravitational lensing halo (top & bottom arcs) -->
-        <rect x="8" y="2" width="8" height="1" fill="#f77622"/>
-        <rect x="6" y="3" width="12" height="1" fill="#fee761"/>
-        <rect x="8" y="14" width="8" height="1" fill="#b55088"/>
-        <rect x="6" y="13" width="12" height="1" fill="#f77622"/>
-        <!-- Outer accretion disk -->
-        <rect x="1" y="8" width="22" height="2" fill="#b82514"/>
-        <rect x="2" y="7" width="20" height="3" fill="#f77622"/>
-        <rect x="4" y="8" width="16" height="1" fill="#fee761" class="px-type-blink"/>
-        <!-- Event horizon pure black void -->
-        <rect x="8" y="4" width="8" height="9" fill="#05040c"/>
-        <rect x="7" y="5" width="10" height="7" fill="#05040c"/>
-        <!-- Foreground accretion streak crossing the void -->
-        <rect x="3" y="9" width="18" height="1" fill="#fff4e0" class="px-type-blink"/>
-        <rect x="5" y="10" width="14" height="1" fill="#feae34"/>
-        <!-- Orbiting pixel debris -->
-        <rect x="2" y="5" width="1" height="1" fill="#63c7ff"/>
-        <rect x="21" y="12" width="1" height="1" fill="#fee761"/>
-      </svg>`;
+      function buildPixelBlackHoleSvg() {
+        const g = new Map(), W = 56, H = 34, cx = 28, cy = 17;
+        const prio = { '#4a0d08':1,'#7d190c':2,'#b82e12':3,'#e65217':4,'#ff8224':5,'#ffb840':6,'#ffe680':7,'#fff6d6':8,'#030208':9 };
+        const put = (x, y, c) => {
+          if (x < 0 || x >= W || y < 0 || y >= H) return;
+          const k = (y << 6) | x;
+          if (!g.has(k) || prio[c] > (prio[g.get(k)] || 0)) g.set(k, c);
+        };
+        const fireColor = (intensity, doppler) => {
+          const v = intensity + doppler;
+          if (v > 0.92) return '#fff6d6';
+          if (v > 0.78) return '#ffe680';
+          if (v > 0.62) return '#ffb840';
+          if (v > 0.45) return '#ff8224';
+          if (v > 0.30) return '#e65217';
+          if (v > 0.18) return '#b82e12';
+          if (v > 0.08) return '#7d190c';
+          return '#4a0d08';
+        };
+        // 1) Upper gravitational-lensing arch + Lower mirrored crescent
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+          const dx = x - cx, dy = y - cy;
+          const r = Math.hypot(dx, dy);
+          const doppler = dx < 0 ? Math.min(0.22, -dx / 42) : -Math.min(0.14, dx / 50);
+          // Upper dome arch (y <= cy)
+          if (dy <= 0 && r >= 7.2 && r <= 14.8) {
+            const band = 1 - Math.abs(r - 10.6) / 4.2;
+            const streak = ((Math.round(r * 2) + (x >> 2)) % 3 === 0) ? 0.08 : 0;
+            if (band > 0) put(x, y, fireColor(band * 0.86 + streak, doppler));
+          }
+          // Lower mirrored lensing crescent (y >= cy + 2)
+          if (dy >= 2 && r >= 6.8 && r <= 12.2) {
+            const band = 1 - Math.abs(r - 9.4) / 2.9;
+            if (band > 0) put(x, y, fireColor(band * 0.76, doppler * 0.8));
+          }
+          // Pitch-black circular event horizon shadow
+          if (r < 7.2) put(x, y, '#030208');
+          // Razor-thin glowing inner photon ring
+          if (r >= 5.3 && r <= 6.1 && dy <= 0.5) put(x, y, '#b82e12');
+        }
+        // 2) Sweeping horizontal foreground accretion disk (flaring slightly into upper arch on sides!)
+        for (let x = 1; x < W - 1; x++) {
+          const dx = x - cx, ax = Math.abs(dx);
+          const diskHalfH = ax < 14 ? 2.4 : Math.max(0.8, 2.4 - (ax - 14) * 0.11);
+          const doppler = dx < 0 ? Math.min(0.28, -dx / 48) : -Math.min(0.16, dx / 52);
+          const edgeFade = Math.max(0, 1 - ax / 27);
+          for (let oy = -3; oy <= 3; oy++) {
+            const y = cy + 1 + oy;
+            if (Math.abs(oy) <= diskHalfH) {
+              const core = 1 - Math.abs(oy) / (diskHalfH + 0.5);
+              const val = core * edgeFade * 0.95;
+              if (val > 0.06) {
+                const c = fireColor(val, doppler);
+                g.set((y << 6) | x, c); // Foreground disk crosses in front of black shadow!
+              }
+            }
+          }
+          // Smooth flare shoulders connecting disk into upper lensing arch
+          if (ax >= 11 && ax <= 21) {
+            const flareH = Math.round((21 - ax) * 0.42);
+            for (let fy = 1; fy <= flareH; fy++) {
+              const y = cy - fy;
+              const k = (y << 6) | x;
+              if (!g.has(k)) put(x, y, fireColor((1 - fy / (flareH + 1.5)) * 0.52, doppler));
+            }
+          }
+        }
+        let rects = '';
+        for (let y = 0; y < H; y++) {
+          let x = 0;
+          while (x < W) {
+            const c = g.get((y << 6) | x);
+            if (!c) { x++; continue; }
+            let x2 = x + 1;
+            while (x2 < W && g.get((y << 6) | x2) === c) x2++;
+            rects += `<rect x="${x}" y="${y}" width="${x2 - x}" height="1" fill="${c}"/>`;
+            x = x2;
+          }
+        }
+        return `<svg width="136" height="82" viewBox="0 0 ${W} ${H}" shape-rendering="crispEdges">${rects}</svg>`;
+      }
+      const blackHole = buildPixelBlackHoleSvg();
       const saturn = `<svg width="50" height="34" viewBox="0 0 20 14" shape-rendering="crispEdges">
         <rect x="6" y="3" width="8" height="8" fill="#b55088"/>
         <rect x="7" y="4" width="6" height="2" fill="#e86a92"/>
@@ -4614,8 +4704,8 @@
       const ufo = `<svg width="34" height="18" viewBox="0 0 14 8" shape-rendering="crispEdges"><rect x="4" y="1" width="6" height="3" fill="#63c7ff"/><rect x="1" y="4" width="12" height="2" fill="#c0cbdc"/><rect x="3" y="6" width="2" height="1" fill="#a7f070"/><rect x="6" y="6" width="2" height="1" fill="#fee761"/><rect x="9" y="6" width="2" height="1" fill="#a7f070"/></svg>`;
       const meteor = `<svg width="40" height="10" viewBox="0 0 20 5" shape-rendering="crispEdges"><rect x="0" y="2" width="6" height="1" fill="#63c7ff" opacity="0.45"/><rect x="6" y="2" width="8" height="1" fill="#a7f070" opacity="0.8"/><rect x="14" y="1" width="4" height="3" fill="#fee761"/><rect x="17" y="2" width="2" height="1" fill="#ffffff"/></svg>`;
       return `<div style="position:absolute;top:-96px;left:-92px;pointer-events:none;opacity:0.92;">${galaxy}</div>
-        <div style="position:absolute;top:8px;right:7%;">${blackHole}</div>
-        <div style="position:absolute;top:24%;left:46%;">${saturn}</div>
+        <div style="position:absolute;top:2px;right:3%;pointer-events:none;">${blackHole}</div>
+        <div style="position:absolute;top:26%;left:40%;">${saturn}</div>
         <div class="amb-skyline" style="justify-content:space-around;">${moonFlag}<div></div>${moonFlag}</div>
         <div class="amb-mover float" style="top:22%;--dur:8.5s;--delay:-1s;">${ufo}</div>
         <div class="amb-mover ltr" style="top:14%;--dur:4.8s;--delay:-2s;">${meteor}</div>`;
