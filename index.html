@@ -735,6 +735,8 @@
     @keyframes ambBob { 0%, 100% { margin-top: 0; } 50% { margin-top: -6px; } }
     @keyframes ambBounce { 0%, 100% { margin-top: 0; } 50% { margin-top: -16px; } }
     .px-type-blink { animation: typeBlink 0.35s steps(2) infinite; }
+    .galaxy-spin { transform-origin: center center; animation: galaxySlowSpin 56s linear infinite; }
+    @keyframes galaxySlowSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     @keyframes typeBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
     .lava-jump {
       position: absolute;
@@ -4520,29 +4522,59 @@
           <div class="amb-mover rtl" style="top:34%;--dur:4.2s;--delay:0s;">${sandGust}</div>
           <div class="amb-mover rtl" style="top:58%;--dur:5.0s;--delay:-2.2s;">${sandGust}</div>`;
       }
-      // 7. 宇宙：旋轉像素銀河系 + 吸積盤黑洞 + 土星環 + 月球基地旗幟 + UFO + 像素流星
-      const galaxy = `<svg width="86" height="44" viewBox="0 0 32 16" shape-rendering="crispEdges">
-        <!-- Outer spiral arms -->
-        <rect x="2" y="10" width="5" height="2" fill="#5b2c8f"/>
-        <rect x="5" y="8" width="6" height="2" fill="#7b2cbf"/>
-        <rect x="8" y="6" width="6" height="2" fill="#b55088"/>
-        <rect x="25" y="4" width="5" height="2" fill="#5b2c8f"/>
-        <rect x="21" y="6" width="6" height="2" fill="#7b2cbf"/>
-        <rect x="18" y="8" width="6" height="2" fill="#b55088"/>
-        <!-- Inner glowing cyan/pink arms -->
-        <rect x="7" y="11" width="7" height="2" fill="#0095e9"/>
-        <rect x="12" y="9" width="8" height="2" fill="#63c7ff"/>
-        <rect x="18" y="3" width="7" height="2" fill="#0095e9"/>
-        <rect x="12" y="5" width="8" height="2" fill="#63c7ff"/>
-        <!-- Bright galactic core -->
-        <rect x="12" y="6" width="8" height="4" fill="#ff9eb0"/>
-        <rect x="14" y="7" width="4" height="2" fill="#fff4e0" class="px-type-blink"/>
-        <!-- Star sparkles -->
-        <rect x="1" y="7" width="1" height="1" fill="#fee761"/>
-        <rect x="10" y="3" width="1" height="1" fill="#ffffff"/>
-        <rect x="29" y="8" width="1" height="1" fill="#63c7ff"/>
-        <rect x="22" y="12" width="1" height="1" fill="#fee761"/>
-      </svg>`;
+      // 7. 宇宙：左上角 1/4 巨型俯視棒旋銀河系（慢慢旋轉！）+ 吸積盤黑洞 + 土星環 + 月球狗掌旗 + UFO + 流星
+      function buildPixelGalaxySvg() {
+        const g = new Map(), cx = 24, cy = 24;
+        const prio = { '#2a2a54':0,'#2d375e':1,'#3f5282':2,'#5a78b4':3,'#8ab8f0':4,'#ff7799':5,'#d8ecff':6,'#c9a66b':6,'#fee761':7,'#fff4e0':8 };
+        const put = (x, y, c) => {
+          if (x < 1 || x >= 47 || y < 1 || y >= 47) return;
+          const k = (y << 6) | x;
+          if (!g.has(k) || prio[c] > (prio[g.get(k)] || 0)) g.set(k, c);
+        };
+        for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) {
+          const r = Math.hypot(x - cx, y - cy);
+          if (r > 15 && r < 22 && ((x + y) & 1) === 0 && (x * 3 + y * 5) % 3 === 0) put(x, y, '#2a2a54');
+        }
+        for (let arm = 0; arm < 4; arm++) {
+          const main = arm < 2, baseA = (arm % 2) * Math.PI + (main ? 0 : 0.72), steps = main ? 95 : 70;
+          for (let i = 0; i < steps; i++) {
+            const t = i / steps, r = 4.2 + t * (main ? 18.2 : 15.5), th = baseA + t * (main ? 3.7 : 3.1);
+            const ix = Math.round(cx + r * Math.cos(th)), iy = Math.round(cy + r * Math.sin(th));
+            const sp = (main && t < 0.75) ? 2 : 1;
+            for (let oy = -sp; oy <= sp; oy++) for (let ox = -sp; ox <= sp; ox++) {
+              if (ox * ox + oy * oy <= sp * sp) {
+                const d = Math.abs(ox) + Math.abs(oy);
+                const col = d === 0 ? (i % 4 === 0 ? '#d8ecff' : (i % 7 === 2 && t > 0.15 ? '#ff7799' : '#8ab8f0'))
+                  : (d === 1 ? (main ? '#5a78b4' : '#3f5282') : '#2d375e');
+                put(ix + ox, iy + oy, col);
+              }
+            }
+          }
+        }
+        for (let ti = -10; ti <= 10; ti++) {
+          const t = ti / 2.2, bx = cx + t * Math.cos(-0.65), by = cy + t * Math.sin(-0.65);
+          for (let oy = -2; oy <= 2; oy++) for (let ox = -2; ox <= 2; ox++) {
+            const d = Math.hypot(ox, oy), px = Math.round(bx + ox), py = Math.round(by + oy);
+            if (Math.abs(t) < 2.2 && d <= 1.2) put(px, py, '#fff4e0');
+            else if (Math.abs(t) < 3.5 && d <= 1.6) put(px, py, '#fee761');
+            else if (Math.abs(t) < 4.4 && d <= 1.8) put(px, py, '#c9a66b');
+          }
+        }
+        let rects = '';
+        for (let y = 0; y < 48; y++) {
+          let x = 0;
+          while (x < 48) {
+            const c = g.get((y << 6) | x);
+            if (!c) { x++; continue; }
+            let x2 = x + 1;
+            while (x2 < 48 && g.get((y << 6) | x2) === c) x2++;
+            rects += `<rect x="${x}" y="${y}" width="${x2 - x}" height="1" fill="${c}"/>`;
+            x = x2;
+          }
+        }
+        return `<svg width="216" height="216" viewBox="0 0 48 48" shape-rendering="crispEdges" class="galaxy-spin">${rects}</svg>`;
+      }
+      const galaxy = buildPixelGalaxySvg();
       const blackHole = `<svg width="64" height="46" viewBox="0 0 24 18" shape-rendering="crispEdges">
         <!-- Gravitational lensing halo (top & bottom arcs) -->
         <rect x="8" y="2" width="8" height="1" fill="#f77622"/>
@@ -4581,11 +4613,11 @@
       </svg>`;
       const ufo = `<svg width="34" height="18" viewBox="0 0 14 8" shape-rendering="crispEdges"><rect x="4" y="1" width="6" height="3" fill="#63c7ff"/><rect x="1" y="4" width="12" height="2" fill="#c0cbdc"/><rect x="3" y="6" width="2" height="1" fill="#a7f070"/><rect x="6" y="6" width="2" height="1" fill="#fee761"/><rect x="9" y="6" width="2" height="1" fill="#a7f070"/></svg>`;
       const meteor = `<svg width="40" height="10" viewBox="0 0 20 5" shape-rendering="crispEdges"><rect x="0" y="2" width="6" height="1" fill="#63c7ff" opacity="0.45"/><rect x="6" y="2" width="8" height="1" fill="#a7f070" opacity="0.8"/><rect x="14" y="1" width="4" height="3" fill="#fee761"/><rect x="17" y="2" width="2" height="1" fill="#ffffff"/></svg>`;
-      return `<div style="position:absolute;top:6px;left:4%;">${galaxy}</div>
-        <div style="position:absolute;top:6px;right:8%;">${blackHole}</div>
-        <div style="position:absolute;top:24%;left:42%;">${saturn}</div>
+      return `<div style="position:absolute;top:-96px;left:-92px;pointer-events:none;opacity:0.92;">${galaxy}</div>
+        <div style="position:absolute;top:8px;right:7%;">${blackHole}</div>
+        <div style="position:absolute;top:24%;left:46%;">${saturn}</div>
         <div class="amb-skyline" style="justify-content:space-around;">${moonFlag}<div></div>${moonFlag}</div>
-        <div class="amb-mover float" style="top:20%;--dur:8.5s;--delay:-1s;">${ufo}</div>
+        <div class="amb-mover float" style="top:22%;--dur:8.5s;--delay:-1s;">${ufo}</div>
         <div class="amb-mover ltr" style="top:14%;--dur:4.8s;--delay:-2s;">${meteor}</div>`;
     }
 
