@@ -4630,7 +4630,7 @@
     /**
      * Generate a 100% truthful whole-row logical deduction clue from the enemy's 3 locked cards!
      */
-    function buildRowLogicHint(eCards) {
+    function buildRowLogicHint(eCards, level = 1) {
       if (!Array.isArray(eCards) || eCards.length !== 3) return '';
       const clues = [];
       const uniq = new Set(eCards);
@@ -4659,9 +4659,15 @@
         clues.push('嗅覺推理：對手嘅「①左路」同「③右路」顏色唔一樣！');
       }
 
-      // LV2 special card warning
-      if (counts.WIN > 0 || counts.DRAW > 0) {
-        clues.push('嗅覺警告：對手今局偷藏咗「特殊牌（必贏／必和）」！');
+      // LV2 special card presence / absence deduction (weighted for strategic clarity!)
+      if (level >= 2) {
+        if (counts.WIN > 0 || counts.DRAW > 0) {
+          clues.push('嗅覺推理：對手今局「會有」特別卡（必贏／必和）！');
+          clues.push('嗅覺推理：對手今局「會有」特別卡（必贏／必和）！');
+        } else {
+          clues.push('嗅覺推理：對手今局「不會有」特別卡（純三色對決）！');
+          clues.push('嗅覺推理：對手今局「不會有」特別卡（純三色對決）！');
+        }
       }
 
       return clues[Math.floor(Math.random() * clues.length)] || '';
@@ -4707,20 +4713,20 @@
           G.matchBuffs.slotHints[sIdx] = buildSlotHintForCard(m.seats[1].committed[sIdx], enemy.hintMode);
         } else if (enemy.rookieRevealRound1 && m.round === 1) {
           G.matchBuffs.peekedSlots[0] = true;
-        } else if (!G.isBossBattle && Math.random() < 0.72) {
+        } else if (!G.isBossBattle && Math.random() < 0.78) {
           // Later stages' minions: randomly pick among Either-Or, Probability %, or Whole-Row Logic Clue!
           const roll = Math.random();
-          if (roll < 0.42) {
-            G.matchBuffs.rowClue = buildRowLogicHint(m.seats[1].committed);
+          if (roll < 0.50) {
+            G.matchBuffs.rowClue = buildRowLogicHint(m.seats[1].committed, m.level);
           } else {
             const sIdx = Math.floor(Math.random() * 3);
-            const mode = roll < 0.72 ? 'eitherOr' : 'prob';
+            const mode = roll < 0.75 ? 'eitherOr' : 'prob';
             G.matchBuffs.slotHints[sIdx] = buildSlotHintForCard(m.seats[1].committed[sIdx], mode);
           }
         }
         // Also attach a whole-row deduction clue on Stage 1 Minion 3 (paired with prob hint for rich learning!)
         if (enemy.id === 'm1_3') {
-          G.matchBuffs.rowClue = buildRowLogicHint(m.seats[1].committed);
+          G.matchBuffs.rowClue = buildRowLogicHint(m.seats[1].committed, m.level);
         }
       }
     }
