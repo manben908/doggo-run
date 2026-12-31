@@ -2208,8 +2208,8 @@
       R: { id: 'R', name: '紅骨頭', short: '紅', iconKey: 'bone', sub: '贏綠·輸藍', desc: '紅色火骨頭：克制【綠網球】，被【藍飛盤】克制，撞同色打和。' },
       B: { id: 'B', name: '藍飛盤', short: '藍', iconKey: 'frisbee', sub: '贏紅·輸綠', desc: '藍色水飛盤：克制【紅骨頭】，被【綠網球】克制，撞同色打和。' },
       G: { id: 'G', name: '綠網球', short: '綠', iconKey: 'ball', sub: '贏藍·輸紅', desc: '綠色草網球：克制【藍飛盤】，被【紅骨頭】克制，撞同色打和。' },
-      WIN: { id: 'WIN', name: '空白必贏', short: '必贏', iconKey: 'star', sub: '贏三色', desc: 'LV 2 特殊王牌：對上紅／藍／綠必定獲勝！撞上【必定打和牌】或對方【必贏牌】則判打和。' },
-      DRAW: { id: 'DRAW', name: '必定打和', short: '必和', iconKey: 'draw', sub: '強制和局', desc: 'LV 2 反制王牌：必和優先！無論對手出三色或【空白必贏牌】，本張一律強制打和。' }
+      WIN: { id: 'WIN', name: '必贏', short: '必贏', iconKey: 'star', sub: '贏三色', desc: 'LV 2 特殊王牌：對上紅／藍／綠必定獲勝！撞上【必定打和牌】或對方【必贏牌】則判打和。' },
+      DRAW: { id: 'DRAW', name: '必定打和', short: '必和', iconKey: 'draw', sub: '強制和局', desc: 'LV 2 反制王牌：必和優先！無論對手出三色或【必贏牌】，本張一律強制打和。' }
     };
 
     const PLAYER_DOGS = [
@@ -2385,7 +2385,7 @@
         boss: {
           id: 'boss_egypt', name: '法佬貓', title: '古埃及 BOSS', style: 'boss_pharaoh_cat', catChaos: true, aiTier: 4, kmWin: 2.0, kmLose: 0.7,
           skillId: 'pharaohChaos', skillTitle: '法老無規則（王牌各限 1 張）',
-          skillDesc: '不守紅／藍／綠張數限制且燈牌全黑，任意出三色牌！但整局中「空白必贏牌」與「必定打和牌」各只會出現 1 張。',
+          skillDesc: '不守紅／藍／綠張數限制且燈牌全黑，任意出三色牌！但整局中「必贏牌」與「必定打和牌」各只會出現 1 張。',
           palette: { fur: '#e8c170', light: '#fff4d6', ear: '#b87c28', blush: '#ff85b3', collar: '#0095e9' },
           intro: '喵哈哈～規則係俾狗守嘅，本法佬貓任意出牌！',
           defeatQuote: '喵？！本貓唔守規則都輸？！一定係金字塔風水唔好，我返去瞓晏覺先！'
@@ -4020,7 +4020,7 @@
       openModal(`${pxIcon('book')} 規則 · 技能道具 · 7 大 BOSS 圖鑑`, `
         <ul>
           <li><b>關卡節奏</b>：每關 <b>3 隻小弟（1 回合定勝負）</b>＋<b>1 隻 BOSS（完整 3 回合）</b>，打平進<b>三色必死局</b>！贏了加 km，輸了扣 km 也能繼續衝！</li>
-          <li><b>卡牌剋制</b>：<b>藍＞紅＞綠＞藍</b>；第 2 關起自動啟用 <b>LV 2（11 選 9 制）</b>，加入 <b>${pxIcon('star')}空白必贏</b> 與 <b>${pxIcon('draw')}必定打和（必和優先）</b>。</li>
+          <li><b>卡牌剋制</b>：<b>藍＞紅＞綠＞藍</b>；第 2 關起自動啟用 <b>LV 2（11 選 9 制）</b>，加入 <b>${pxIcon('star')}必贏</b> 與 <b>${pxIcon('draw')}必定打和（必和優先）</b>。</li>
           <li><b>狗狗技能與 ${pxIcon('bag')} 背包</b>：每隻狗狗擁有專屬被動／主動技，打贏小弟與 BOSS 還會掉落<b>狗零食、放大鏡、牽繩加固、水壺大噴射</b>！</li>
         </ul>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;">${bossHtml}</div>
