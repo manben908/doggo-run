@@ -1613,7 +1613,7 @@
       width: 100%; max-width: 470px; max-height: 88dvh; overflow-y: auto;
       padding: 15px; display: flex; flex-direction: column; gap: 9px;
     }
-    .modal-title { margin: 0; font-size: 17px; font-weight: 900; color: var(--gold-light); display: flex; align-items: center; justify-content: space-between; }
+    .modal-title { margin: 0; font-size: 17px; font-weight: 900; color: var(--gold-light); display: flex; align-items: center; justify-content: flex-start; gap: 8px; }
     .modal-body { font-size: 13px; line-height: 1.5; color: var(--cream); }
     .modal-body ul { margin: 5px 0; padding-left: 18px; }
     .modal-body li { margin-bottom: 4px; }
@@ -2041,7 +2041,7 @@
       frisbee: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="2" y="3" width="8" height="6" fill="#fff4e0"/><rect x="1" y="4" width="10" height="4" fill="#fff4e0"/><rect x="3" y="4" width="6" height="4" fill="#63c7ff"/><rect x="4" y="5" width="4" height="2" fill="#fff4e0"/></svg>',
       ball: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="3" y="1" width="6" height="10" fill="#fee761"/><rect x="1" y="3" width="10" height="6" fill="#fee761"/><rect x="2" y="2" width="8" height="8" fill="#a7f070"/><rect x="2" y="5" width="8" height="2" fill="#ffffff"/></svg>',
       star: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="5" y="1" width="2" height="10" fill="#181425"/><rect x="1" y="4" width="10" height="3" fill="#181425"/><rect x="3" y="3" width="6" height="6" fill="#fff4e0"/><rect x="5" y="2" width="2" height="8" fill="#fee761"/><rect x="2" y="5" width="8" height="2" fill="#fee761"/></svg>',
-      draw: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="1" y="3" width="10" height="2" fill="#181425"/><rect x="1" y="7" width="10" height="2" fill="#181425"/><rect x="2" y="3" width="8" height="2" fill="#262b44"/><rect x="2" y="7" width="8" height="2" fill="#262b44"/></svg>',
+      draw: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="1" y="2" width="10" height="3" fill="#181425"/><rect x="2" y="3" width="8" height="1" fill="#e4edf7"/><rect x="1" y="7" width="10" height="3" fill="#181425"/><rect x="2" y="8" width="8" height="1" fill="#e4edf7"/></svg>',
       paw: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="2" y="2" width="2" height="2" fill="#fee761"/><rect x="5" y="1" width="2" height="2" fill="#fee761"/><rect x="8" y="2" width="2" height="2" fill="#fee761"/><rect x="3" y="5" width="6" height="5" fill="#feae34"/><rect x="4" y="6" width="4" height="3" fill="#fee761"/></svg>',
       trophy: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="2" y="1" width="8" height="5" fill="#fee761"/><rect x="1" y="2" width="1" height="3" fill="#feae34"/><rect x="10" y="2" width="1" height="3" fill="#feae34"/><rect x="4" y="6" width="4" height="2" fill="#feae34"/><rect x="5" y="8" width="2" height="2" fill="#feae34"/><rect x="3" y="10" width="6" height="2" fill="#c06a14"/></svg>',
       crown: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="1" y="3" width="2" height="7" fill="#fee761"/><rect x="5" y="2" width="2" height="8" fill="#fee761"/><rect x="9" y="3" width="2" height="7" fill="#fee761"/><rect x="1" y="6" width="10" height="4" fill="#feae34"/><rect x="3" y="7" width="2" height="2" fill="#e43b44"/><rect x="7" y="7" width="2" height="2" fill="#0095e9"/></svg>',
@@ -2312,7 +2312,7 @@
       const imgPath = ASSETS.dogs[id] || ASSETS.bosses[id] || null;
       const fallbackSvg = buildCuteHalfBodySvg(style, palette);
       if (!imgPath || !READY_ASSETS.has(imgPath)) return fallbackSvg;
-      return `<img src="${imgPath}" alt="${altText || id}" onerror="this.outerHTML=decodeURIComponent('${encodeURIComponent(fallbackSvg)}')" />`;
+      return `<img src="${imgPath}" alt="${altText || id}" style="width:100%;height:100%;object-fit:cover;display:block;image-rendering:pixelated;" onerror="this.outerHTML=decodeURIComponent('${encodeURIComponent(fallbackSvg)}')" />`;
     }
 
     function buildCuteHalfBodySvg(style, palette) {
