@@ -4343,7 +4343,10 @@
           <div class="amb-mover float" style="top:22%;--dur:9.5s;--delay:-1s;">${ghost}</div>`;
       }
       if (stageId === 5) {
-        // 5. 地獄：好多跳動火焰 + 像素骨頭人 + 發光冒泡岩漿池 + 飛舞火球！
+        // 5. 地獄：噴發火山 + 懸掛鎖鏈 + 惡魔角拱門 + 跳動熔岩 + 火焰 + 骨頭人 + 飛舞火球！
+        const volcano = `<svg width="96" height="72" viewBox="0 0 28 21" shape-rendering="crispEdges"><polygon points="10,6 18,6 27,21 1,21" fill="#3d1212"/><polygon points="11,6 17,6 22,21 6,21" fill="#2b0909"/><rect x="11" y="5" width="6" height="2" fill="#f77622"/><rect x="12" y="2" width="4" height="3" fill="#feae34" class="px-type-blink"/><rect x="10" y="0" width="2" height="2" fill="#fee761" class="px-type-blink"/><rect x="16" y="1" width="2" height="2" fill="#fee761" class="px-type-blink"/><rect x="13" y="7" width="2" height="6" fill="#f77622"/><rect x="12" y="11" width="2" height="6" fill="#e43b44"/></svg>`;
+        const demonArch = `<svg width="68" height="66" viewBox="0 0 22 21" shape-rendering="crispEdges"><rect x="2" y="2" width="2" height="4" fill="#fee761"/><rect x="4" y="4" width="2" height="3" fill="#feae34"/><rect x="18" y="2" width="2" height="4" fill="#fee761"/><rect x="16" y="4" width="2" height="3" fill="#feae34"/><rect x="4" y="6" width="14" height="3" fill="#181425"/><rect x="4" y="9" width="3" height="12" fill="#181425"/><rect x="15" y="9" width="3" height="12" fill="#181425"/><rect x="7" y="9" width="8" height="12" fill="#c93818" opacity="0.55"/><rect x="9" y="11" width="4" height="8" fill="#feae34" opacity="0.4" class="px-type-blink"/></svg>`;
+        const chain = `<svg width="12" height="58" viewBox="0 0 4 20" shape-rendering="crispEdges"><rect x="1" y="0" width="2" height="3" fill="#5a6988"/><rect x="0" y="2" width="1" height="3" fill="#3a4466"/><rect x="3" y="2" width="1" height="3" fill="#3a4466"/><rect x="1" y="5" width="2" height="3" fill="#5a6988"/><rect x="0" y="7" width="1" height="3" fill="#3a4466"/><rect x="3" y="7" width="1" height="3" fill="#3a4466"/><rect x="1" y="10" width="2" height="3" fill="#5a6988"/><rect x="0" y="12" width="1" height="3" fill="#3a4466"/><rect x="3" y="12" width="1" height="3" fill="#3a4466"/><rect x="1" y="15" width="2" height="4" fill="#8b9bb4"/></svg>`;
         const flame = `<svg width="22" height="28" viewBox="0 0 10 13" shape-rendering="crispEdges" class="px-type-blink"><rect x="4" y="0" width="2" height="2" fill="#fee761"/><rect x="3" y="2" width="4" height="3" fill="#feae34"/><rect x="1" y="5" width="8" height="4" fill="#f77622"/><rect x="0" y="9" width="10" height="4" fill="#e43b44"/><rect x="3" y="7" width="4" height="4" fill="#fee761"/></svg>`;
         const skeleton = `<svg width="22" height="34" viewBox="0 0 11 17" shape-rendering="crispEdges"><rect x="3" y="1" width="5" height="4" fill="#f0f4fa"/><rect x="4" y="2" width="1" height="2" fill="#181425"/><rect x="6" y="2" width="1" height="2" fill="#181425"/><rect x="4" y="5" width="3" height="1" fill="#c0cbdc"/><rect x="5" y="6" width="1" height="6" fill="#f0f4fa"/><rect x="3" y="7" width="5" height="1" fill="#f0f4fa"/><rect x="3" y="9" width="5" height="1" fill="#f0f4fa"/><rect x="1" y="7" width="2" height="4" fill="#c0cbdc"/><rect x="8" y="7" width="2" height="4" fill="#c0cbdc"/><rect x="3" y="12" width="2" height="5" fill="#f0f4fa"/><rect x="6" y="12" width="2" height="5" fill="#f0f4fa"/></svg>`;
         const lavaStrip = `<div style="position:absolute;left:0;right:0;bottom:0;height:14px;background-color:#f77622;background-image:repeating-conic-gradient(#fee761 0% 25%, #e43b44 0% 50%);background-size:8px 8px;border-top:2px solid #fee761;opacity:0.9;"></div>`;
@@ -4356,7 +4359,12 @@
           <div class="lava-jump" style="left:89%;--dur:2.0s;--delay:-0.7s;">${lavaBlob}</div>
         `;
         const fireball = `<svg width="22" height="14" viewBox="0 0 10 6" shape-rendering="crispEdges"><rect x="0" y="2" width="4" height="2" fill="#f77622"/><rect x="4" y="1" width="4" height="4" fill="#feae34"/><rect x="6" y="2" width="3" height="2" fill="#fee761"/></svg>`;
-        return `${lavaStrip}${jumpingLavas}<div class="amb-skyline">${flame}${skeleton}${flame}${flame}${skeleton}${flame}</div>
+        return `<div style="position:absolute;top:0;left:18%;">${chain}</div>
+          <div style="position:absolute;top:0;right:22%;">${chain}</div>
+          <div style="position:absolute;left:6%;bottom:20%;opacity:0.9;">${volcano}</div>
+          <div style="position:absolute;right:8%;bottom:20%;opacity:0.88;">${volcano}</div>
+          ${lavaStrip}${jumpingLavas}
+          <div class="amb-skyline">${flame}${skeleton}${demonArch}${skeleton}${flame}</div>
           <div class="amb-mover float" style="top:20%;--dur:5.5s;--delay:-1s;">${fireball}</div>
           <div class="amb-mover rtl" style="top:36%;--dur:6.8s;--delay:-3s;">${fireball}</div>`;
       }
