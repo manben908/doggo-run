@@ -2182,6 +2182,15 @@
         boss_hell: 'assets/boss_5_cerberus.jpg',
         boss_egypt: 'assets/boss_6_pharaoh.jpg',
         boss_space: 'assets/boss_7_alien.jpg'
+      },
+      minions: {
+        m1_1: 'assets/minion_m1_1.jpg', m1_2: 'assets/minion_m1_2.jpg', m1_3: 'assets/minion_m1_3.jpg',
+        m2_1: 'assets/minion_m2_1.jpg', m2_2: 'assets/minion_m2_2.jpg', m2_3: 'assets/minion_m2_3.jpg',
+        m3_1: 'assets/minion_m3_1.jpg', m3_2: 'assets/minion_m3_2.jpg', m3_3: 'assets/minion_m3_3.jpg',
+        m4_1: 'assets/minion_m4_1.jpg', m4_2: 'assets/minion_m4_2.jpg', m4_3: 'assets/minion_m4_3.jpg',
+        m5_1: 'assets/minion_m5_1.jpg', m5_2: 'assets/minion_m5_2.jpg', m5_3: 'assets/minion_m5_3.jpg',
+        m6_1: 'assets/minion_m6_1.jpg', m6_2: 'assets/minion_m6_2.jpg', m6_3: 'assets/minion_m6_3.jpg',
+        m7_1: 'assets/minion_m7_1.jpg', m7_2: 'assets/minion_m7_2.jpg', m7_3: 'assets/minion_m7_3.jpg'
       }
     };
 
@@ -2189,7 +2198,14 @@
     const READY_ASSETS = new Set([
       'assets/cover_flying_owner.jpg',
       'assets/dog_shiba.jpg', 'assets/dog_corgi.jpg', 'assets/dog_golden.jpg', 'assets/dog_husky.jpg',
-      'assets/boss_1_street.jpg', 'assets/boss_2_poodle.jpg', 'assets/boss_3_robo.jpg', 'assets/boss_4_bone.jpg', 'assets/boss_5_cerberus.jpg'
+      'assets/boss_1_street.jpg', 'assets/boss_2_poodle.jpg', 'assets/boss_3_robo.jpg', 'assets/boss_4_bone.jpg',
+      'assets/boss_5_cerberus.jpg', 'assets/boss_6_pharaoh.jpg', 'assets/boss_7_alien.jpg',
+      'assets/minion_m1_1.jpg',
+      'assets/minion_m2_1.jpg', 'assets/minion_m2_2.jpg', 'assets/minion_m2_3.jpg',
+      'assets/minion_m3_1.jpg', 'assets/minion_m3_2.jpg',
+      'assets/minion_m4_1.jpg', 'assets/minion_m4_2.jpg', 'assets/minion_m4_3.jpg',
+      'assets/minion_m6_1.jpg', 'assets/minion_m6_2.jpg', 'assets/minion_m6_3.jpg',
+      'assets/minion_m7_1.jpg'
     ]);
 
     // =========================================================================
@@ -2468,7 +2484,7 @@
     // 6. HYBRID PIXEL ART RENDERER (BESPOKE PNG + ZERO-404 SVG FALLBACK)
     // =========================================================================
     function renderPortraitHtml(id, style, palette, altText) {
-      const imgPath = ASSETS.dogs[id] || ASSETS.bosses[id] || null;
+      const imgPath = ASSETS.dogs[id] || ASSETS.bosses[id] || ASSETS.minions[id] || null;
       const fallbackSvg = buildCuteHalfBodySvg(style, palette);
       if (!imgPath || !READY_ASSETS.has(imgPath)) return fallbackSvg;
       return `<img src="${imgPath}" alt="${altText || id}" style="width:100%;height:100%;object-fit:cover;display:block;image-rendering:pixelated;" onerror="this.outerHTML=decodeURIComponent('${encodeURIComponent(fallbackSvg)}')" />`;
