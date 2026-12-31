@@ -1,0 +1,21 @@
+{
+  "rules": {
+    "rooms": {
+      "$roomCode": {
+        ".read": true,
+        ".write": "$roomCode.matches(/^[0-9]{4}$/)",
+        "level": {
+          ".validate": "newData.isNumber() && (newData.val() === 1 || newData.val() === 2)"
+        },
+        "status": {
+          ".validate": "newData.isString() && (newData.val() === 'waiting' || newData.val() === 'playing')"
+        },
+        "actions": {
+          "$seq": {
+            ".validate": "newData.hasChildren(['seat', 'type', 'payload']) && (newData.child('seat').val() === 0 || newData.child('seat').val() === 1)"
+          }
+        }
+      }
+    }
+  }
+}
