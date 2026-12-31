@@ -734,6 +734,20 @@
     @keyframes ambBounce { 0%, 100% { margin-top: 0; } 50% { margin-top: -16px; } }
     .px-type-blink { animation: typeBlink 0.35s steps(2) infinite; }
     @keyframes typeBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+    .lava-jump {
+      position: absolute;
+      bottom: 8px;
+      pointer-events: none;
+      z-index: 3;
+      animation: lavaLeap var(--dur, 2.2s) steps(5) infinite;
+      animation-delay: var(--delay, 0s);
+    }
+    @keyframes lavaLeap {
+      0%, 100% { transform: translateY(4px) scale(0.8); opacity: 0.2; }
+      35% { transform: translateY(-28px) scale(1.1); opacity: 1; }
+      65% { transform: translateY(-10px) scale(1); opacity: 0.9; }
+      85% { transform: translateY(4px) scale(0.7); opacity: 0.1; }
+    }
 
     .speed-lines {
       position: absolute;
@@ -4333,8 +4347,16 @@
         const flame = `<svg width="22" height="28" viewBox="0 0 10 13" shape-rendering="crispEdges" class="px-type-blink"><rect x="4" y="0" width="2" height="2" fill="#fee761"/><rect x="3" y="2" width="4" height="3" fill="#feae34"/><rect x="1" y="5" width="8" height="4" fill="#f77622"/><rect x="0" y="9" width="10" height="4" fill="#e43b44"/><rect x="3" y="7" width="4" height="4" fill="#fee761"/></svg>`;
         const skeleton = `<svg width="22" height="34" viewBox="0 0 11 17" shape-rendering="crispEdges"><rect x="3" y="1" width="5" height="4" fill="#f0f4fa"/><rect x="4" y="2" width="1" height="2" fill="#181425"/><rect x="6" y="2" width="1" height="2" fill="#181425"/><rect x="4" y="5" width="3" height="1" fill="#c0cbdc"/><rect x="5" y="6" width="1" height="6" fill="#f0f4fa"/><rect x="3" y="7" width="5" height="1" fill="#f0f4fa"/><rect x="3" y="9" width="5" height="1" fill="#f0f4fa"/><rect x="1" y="7" width="2" height="4" fill="#c0cbdc"/><rect x="8" y="7" width="2" height="4" fill="#c0cbdc"/><rect x="3" y="12" width="2" height="5" fill="#f0f4fa"/><rect x="6" y="12" width="2" height="5" fill="#f0f4fa"/></svg>`;
         const lavaStrip = `<div style="position:absolute;left:0;right:0;bottom:0;height:14px;background-color:#f77622;background-image:repeating-conic-gradient(#fee761 0% 25%, #e43b44 0% 50%);background-size:8px 8px;border-top:2px solid #fee761;opacity:0.9;"></div>`;
+        const lavaBlob = `<svg width="14" height="16" viewBox="0 0 7 8" shape-rendering="crispEdges"><rect x="2" y="0" width="3" height="2" fill="#fee761"/><rect x="1" y="2" width="5" height="4" fill="#feae34"/><rect x="2" y="3" width="3" height="2" fill="#fff4e0"/><rect x="2" y="6" width="3" height="2" fill="#e43b44"/></svg>`;
+        const jumpingLavas = `
+          <div class="lava-jump" style="left:12%;--dur:2.1s;--delay:0s;">${lavaBlob}</div>
+          <div class="lava-jump" style="left:33%;--dur:2.6s;--delay:-0.9s;">${lavaBlob}</div>
+          <div class="lava-jump" style="left:55%;--dur:1.9s;--delay:-0.4s;">${lavaBlob}</div>
+          <div class="lava-jump" style="left:74%;--dur:2.4s;--delay:-1.3s;">${lavaBlob}</div>
+          <div class="lava-jump" style="left:89%;--dur:2.0s;--delay:-0.7s;">${lavaBlob}</div>
+        `;
         const fireball = `<svg width="22" height="14" viewBox="0 0 10 6" shape-rendering="crispEdges"><rect x="0" y="2" width="4" height="2" fill="#f77622"/><rect x="4" y="1" width="4" height="4" fill="#feae34"/><rect x="6" y="2" width="3" height="2" fill="#fee761"/></svg>`;
-        return `${lavaStrip}<div class="amb-skyline">${flame}${skeleton}${flame}${flame}${skeleton}${flame}</div>
+        return `${lavaStrip}${jumpingLavas}<div class="amb-skyline">${flame}${skeleton}${flame}${flame}${skeleton}${flame}</div>
           <div class="amb-mover float" style="top:20%;--dur:5.5s;--delay:-1s;">${fireball}</div>
           <div class="amb-mover rtl" style="top:36%;--dur:6.8s;--delay:-3s;">${fireball}</div>`;
       }
