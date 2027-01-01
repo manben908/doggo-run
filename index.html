@@ -3554,12 +3554,48 @@
       semitones: 0, // +1 semitone (half-step) per stage cleared; resets to 0 on cover screen!
       timer: null,
       step: 0,
-      // Bouncy C-Major 8-bit Dog Walk Theme (16 steps)
-      walkLead: [523, 0, 659, 587, 659, 784, 659, 0, 698, 659, 587, 523, 587, 659, 523, 0],
-      walkBass: [131, 196, 131, 196, 175, 220, 175, 220, 196, 247, 196, 247, 131, 196, 131, 196],
-      // Urgent D-Minor 8-bit BOSS Battle Theme (16 steps)
-      bossLead: [587, 587, 698, 659, 587, 523, 587, 0, 880, 784, 698, 659, 698, 659, 587, 523],
-      bossBass: [147, 294, 147, 294, 131, 262, 131, 262, 117, 233, 131, 262, 147, 220, 147, 220],
+      // 64-step (4x extended!) Bouncy C-Major 8-bit Dog Walk Theme (A - A' - B - C sections)
+      walkLead: [
+        // A: Classic bouncy walk hook
+        523, 0, 659, 587, 659, 784, 659, 0, 698, 659, 587, 523, 587, 659, 523, 0,
+        // A': Joyful upward leap response
+        523, 659, 784, 880, 784, 659, 587, 0, 698, 880, 784, 698, 659, 587, 523, 0,
+        // B: Bright F-Major / G-Major sunny bridge
+        880, 0, 880, 784, 698, 784, 880, 1046, 988, 880, 784, 698, 659, 784, 880, 784,
+        // C: Energetic doggo sprint climax & turnaround
+        1046, 784, 659, 784, 880, 784, 698, 659, 587, 659, 698, 784, 880, 988, 1046, 0
+      ],
+      walkBass: [
+        // A
+        131, 196, 131, 196, 175, 220, 175, 220, 196, 247, 196, 247, 131, 196, 131, 196,
+        // A'
+        131, 196, 165, 196, 175, 220, 196, 247, 175, 220, 196, 247, 131, 196, 131, 196,
+        // B
+        175, 220, 175, 220, 175, 262, 175, 262, 196, 247, 196, 247, 165, 196, 220, 196,
+        // C
+        131, 196, 165, 196, 175, 220, 165, 196, 147, 175, 196, 247, 196, 247, 131, 196
+      ],
+      // 64-step (4x extended!) Urgent D-Minor 8-bit BOSS Battle Theme (A - A' - B - C sections)
+      bossLead: [
+        // A: Urgent D-minor arcade boss riff
+        587, 587, 698, 659, 587, 523, 587, 0, 880, 784, 698, 659, 698, 659, 587, 523,
+        // A': Dramatic ascending pressure
+        587, 698, 880, 932, 880, 784, 698, 0, 932, 880, 784, 698, 659, 587, 554, 0,
+        // B: Driving G-minor / Bb-major heroic counter-melody
+        784, 0, 784, 880, 932, 880, 784, 698, 932, 0, 1046, 932, 880, 784, 698, 659,
+        // C: Climax arpeggio & dominant turnaround
+        1175, 1046, 932, 880, 784, 698, 659, 587, 659, 698, 784, 880, 932, 880, 831, 0
+      ],
+      bossBass: [
+        // A
+        147, 294, 147, 294, 131, 262, 131, 262, 117, 233, 131, 262, 147, 220, 147, 220,
+        // A'
+        147, 294, 147, 294, 175, 294, 175, 294, 117, 233, 131, 262, 110, 220, 110, 220,
+        // B
+        196, 294, 196, 294, 196, 294, 175, 262, 117, 233, 117, 233, 131, 262, 131, 262,
+        // C
+        147, 294, 131, 262, 117, 233, 110, 220, 117, 233, 131, 262, 110, 220, 110, 220
+      ],
 
       setSemitones(n) {
         this.semitones = Math.max(0, Number(n) || 0);
@@ -3568,8 +3604,11 @@
         return Math.pow(2, (this.semitones || 0) / 12);
       },
       play(trackName, semitones) {
+        const nextSemi = semitones !== undefined ? Math.max(0, Number(semitones) || 0) : this.semitones;
+        // Seamless playback across consecutive minion battles: keep playing without restarting if same track & key!
+        if (this.timer && this.track === trackName && this.semitones === nextSemi) return;
         this.track = trackName;
-        if (semitones !== undefined) this.setSemitones(semitones);
+        this.semitones = nextSemi;
         if (!this.enabled) { this.stopTimer(); return; }
         this.stopTimer();
         this.step = 0;
@@ -7079,7 +7118,7 @@
       const lv2Lamps = buildSideLampStates(2, ['WIN', 'DRAW'], [], 0);
       assert('LV2 lightboard has 11 lamps per side (22 total)', lv2Lamps.length === 11);
       assert('LV2 lightboard turns off played WIN & DRAW', lv2Lamps.filter(l => l.state === 'off').length === 2);
-      assert('BGM walk & boss arrays valid', BGM.walkLead.length === 16 && BGM.bossLead.length === 16);
+      assert('BGM walk & boss 64-step arrays valid', BGM.walkLead.length === 64 && BGM.walkBass.length === 64 && BGM.bossLead.length === 64 && BGM.bossBass.length === 64);
       const r1 = createSeededRng(1234), r2 = createSeededRng(1234);
       assert('Seeded RNG deterministic', r1() === r2() && r1() === r2());
       PVP.active = true; PVP.mySeat = 1;
