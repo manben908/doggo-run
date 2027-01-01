@@ -3096,11 +3096,11 @@
       return `<g shape-rendering="crispEdges">${fillRects}${rimRects}${glint}${collar}</g>`;
     }
 
-    function buildPoseDogSvg(palette, pose = 'sit', frame = 0, breedStyle = 'shiba', forceHelmet = null) {
+    function buildPoseDogSvg(palette, pose = 'sit', frame = 0, breedStyle = 'shiba', forceHelmet = null, showCollar = true) {
       const p = palette || PLAYER_DOGS[0].palette;
       const f = frame % 2;
       const helmetOn = forceHelmet !== null ? forceHelmet : isSpaceHelmetActive();
-      // Secret Legendary Kaiju Sprite: 哥斯拉 (16-bit glowing cyan atomic dorsal fins + red dog collar + atomic breath!)
+      // Secret Legendary Kaiju Sprite: 哥斯拉 (16-bit glowing cyan atomic dorsal fins + pet red collar ONLY for player version!)
       if (breedStyle === 'secret_godzilla') {
         const stepY = pose === 'run' ? (f === 0 ? -1 : 1) : (pose === 'bark' ? -1 : 0);
         const legL = (pose === 'run' && f === 1) ? 16 : 15;
@@ -3108,6 +3108,9 @@
         const breath = pose === 'bark'
           ? `<rect x="21" y="5" width="4" height="2" fill="#00e5ff"/><rect x="22" y="4" width="3" height="4" fill="#63f5ff" opacity="0.65"/>`
           : '';
+        const collarHtml = showCollar
+          ? `<rect x="10" y="7" width="6" height="2" fill="#e43b44"/><rect x="15" y="8" width="2" height="2" fill="#fee761"/>`
+          : `<rect x="10" y="7" width="5" height="2" fill="#2d5c48"/>`;
         return `<svg viewBox="0 0 24 22" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" style="overflow:visible;">
           <g transform="translate(0, ${stepY})">
             <!-- Glowing Atomic Cyan Dorsal Fins -->
@@ -3117,8 +3120,8 @@
             <rect x="0" y="15" width="6" height="3" fill="#1e4235"/><rect x="2" y="13" width="5" height="3" fill="#2d5c48"/>
             <!-- Body & Belly -->
             <rect x="6" y="8" width="9" height="9" fill="#2d5c48"/><rect x="11" y="10" width="4" height="6" fill="#5a8f74"/>
-            <!-- Cute Red Dog Collar + Gold Bell -->
-            <rect x="10" y="7" width="6" height="2" fill="#e43b44"/><rect x="15" y="8" width="2" height="2" fill="#fee761"/>
+            <!-- Neck / Pet Red Collar (player unlocked version only) -->
+            ${collarHtml}
             <!-- Head & Grinning Jaw -->
             <rect x="10" y="2" width="8" height="5" fill="#2d5c48"/><rect x="16" y="4" width="5" height="2" fill="#2d5c48"/>
             <rect x="16" y="6" width="4" height="1" fill="#e43b44"/><rect x="17" y="5" width="1" height="1" fill="#ffffff"/>
@@ -3328,9 +3331,9 @@
       const p = palette || PLAYER_DOGS[0].palette;
       const f = frame % 2;
 
-      // Full-body Enemy Secret Godzilla (5% Legendary Encounter in Endless Mode!)
+      // Full-body Enemy Secret Godzilla (7% Legendary Encounter in Endless Mode — wild BOSS, NO red collar!)
       if (style === 'secret_godzilla') {
-        return buildPoseDogSvg(p, 'bark', f, 'secret_godzilla', false);
+        return buildPoseDogSvg(p, 'bark', f, 'secret_godzilla', false, false);
       }
       // Full-body Boss 5: 地獄三頭犬 (3 heads on fiery full body!)
       if (style === 'boss_cerberus') {
@@ -3868,7 +3871,7 @@
       BGM.enabled = !BGM.enabled;
       document.getElementById('btnBgm').innerHTML = pxIcon(BGM.enabled ? 'music' : 'soundOff');
       if (BGM.enabled && G.match) {
-        const trk = G.selectedDogId === 'secret_godzilla' ? 'godzilla' : (G.isBossBattle ? 'boss' : 'walk');
+        const trk = (G.selectedDogId === 'secret_godzilla' || (G.endlessMode && G.endlessSecretBoss)) ? 'godzilla' : (G.isBossBattle ? 'boss' : 'walk');
         BGM.play(trk);
       }
       else BGM.stopTimer();
@@ -5981,8 +5984,8 @@
       applyStageTheme(isEnemyGodzilla ? { id: 'godzilla', cssClass: 'stage-godzilla' } : stageObj);
       renderBattle();
 
-      // Switch BGM automatically (Godzilla plays its exclusive 64-bit Kaiju March across minions & BOSSes, transposing +1 semitone per stage!)
-      const bgmTrack = godzillaNullify ? 'godzilla' : (isBoss ? 'boss' : 'walk');
+      // Switch BGM automatically (Godzilla plays its exclusive 64-bit Kaiju March both when player selects Godzilla AND when entering Godzilla's Ruined City scene!)
+      const bgmTrack = (godzillaNullify || isEnemyGodzilla) ? 'godzilla' : (isBoss ? 'boss' : 'walk');
       BGM.play(bgmTrack, G.endlessMode ? Math.min(G.endlessStreak, 8) : G.stageIdx);
 
       const afterIntro = () => {
