@@ -2023,12 +2023,12 @@
         </div>
 
         <div class="cover-actions">
-          <button type="button" class="px-btn green full" onclick="startSoloRun()"><span data-px="dog"></span> 拉著主人衝出街！</button>
+          <button type="button" class="px-btn green full" onclick="startSoloRun()"><span data-px="dog"></span> 拉著主人衝出街！（7關通關）</button>
+          <button type="button" id="btnEndlessMode" class="px-btn gold full" onclick="startEndlessRun()"><span data-px="fire"></span> 無盡 BOSS 挑戰（通關1次解鎖）</button>
           <button type="button" class="px-btn red" onclick="openPvpLobby()"><span data-px="globe"></span> 真人 PvP</button>
           <button type="button" id="btnCoverLogin" class="px-btn blue" onclick="openAccountLoginModal()"><span data-px="paw"></span> 帳號登入</button>
           <button type="button" class="px-btn purple" onclick="openLeaderboardModal()"><span data-px="trophy"></span> 雲端排行</button>
           <button type="button" class="px-btn slate" onclick="openRulesModal()"><span data-px="book"></span> 圖鑑規則</button>
-          <button type="button" class="px-btn cream replay-btn" onclick="playOpeningIntro(true)"><span data-px="film"></span> 重播像素開場故事動畫</button>
         </div>
       </div>
 
@@ -2184,11 +2184,17 @@
             <div style="font-size:12px; color:#b8c4dc; margin-bottom:5px;">選擇你的狗狗夥伴：</div>
             <div id="pvpDogPicker" style="display:flex; gap:6px; justify-content:center; flex-wrap:wrap;"></div>
           </div>
+          <div id="pvpRuleSummary" style="text-align:center;font-size:11px;color:var(--gold-light);background:#141120;border:2px solid #5a6988;padding:4px 8px;">規則：LV 1 · 純牌技（無技能）</div>
           <div id="pvpHostLvBox">
             <div style="font-size:12px; color:#b8c4dc; margin-bottom:5px;">房主選擇對戰規則：</div>
             <div class="lv-toggle">
-              <button type="button" id="pvpLv1Btn" class="lv-opt selected" onclick="pvpSetRoomLevel(1)"><span class="lv-name">🟢 LV 1 (9張三色)</span></button>
-              <button type="button" id="pvpLv2Btn" class="lv-opt" onclick="pvpSetRoomLevel(2)"><span class="lv-name">🔥 LV 2 (11選9+特殊牌)</span></button>
+              <button type="button" id="pvpLv1Btn" class="lv-opt selected" onclick="pvpSetRoomLevel(1)"><span class="lv-name">LV 1 (9張三色)</span></button>
+              <button type="button" id="pvpLv2Btn" class="lv-opt" onclick="pvpSetRoomLevel(2)"><span class="lv-name">LV 2 (11選9+特殊牌)</span></button>
+            </div>
+            <div style="font-size:12px; color:#b8c4dc; margin:7px 0 5px;">角色技能開關：</div>
+            <div class="lv-toggle">
+              <button type="button" id="pvpSkillOffBtn" class="lv-opt selected" onclick="pvpSetRoomSkills(false)"><span class="lv-name">純牌技（無技能）</span></button>
+              <button type="button" id="pvpSkillOnBtn" class="lv-opt" onclick="pvpSetRoomSkills(true)"><span class="lv-name">技能亂鬥（開角色技）</span></button>
             </div>
           </div>
           <div style="display:flex; gap:8px;">
@@ -3730,7 +3736,7 @@
         if (raw) return JSON.parse(raw);
       } catch (e) {}
       return {
-        bestKm: 0, bestStage: 1, defeatedBossIds: [], clearCount: 0, seenFtue: false,
+        bestKm: 0, endlessBestKm: 0, bestStage: 1, defeatedBossIds: [], clearCount: 0, seenFtue: false,
         dogId: 'shiba', nick: '', pinHash: '', gasUrl: ''
       };
     }
@@ -3746,6 +3752,10 @@
       stageIdx: 0,
       encounterStep: 0,
       distanceKm: 0,
+      endlessMode: false,
+      endlessRunKm: 0,
+      endlessStreak: 0,
+      endlessBag: [],
       currentEnemy: null,
       isBossBattle: false,
       match: null,
@@ -4393,11 +4403,35 @@
       </svg>`;
     }
 
+    function isEndlessUnlocked() {
+      return ((G.records && Number(G.records.clearCount)) || 0) >= 1
+        || ((G.records && Array.isArray(G.records.defeatedBossIds)) && G.records.defeatedBossIds.includes('boss_space'));
+    }
+
+    function getTotalCombinedKm(rec = G.records) {
+      const a = Number(rec && rec.bestKm) || 0;
+      const b = Number(rec && rec.endlessBestKm) || 0;
+      return Number((a + b).toFixed(1));
+    }
+
     function renderCover() {
       G.selectedDogId = G.records.dogId || 'shiba';
-      document.getElementById('recBestKm').textContent = `${Number(G.records.bestKm || 0).toFixed(1)} km`;
+      const totalKm = getTotalCombinedKm(G.records);
+      const bestKm = Number(G.records.bestKm || 0);
+      const endlessKm = Number(G.records.endlessBestKm || 0);
+      document.getElementById('recBestKm').textContent = endlessKm > 0
+        ? `${totalKm.toFixed(1)} km (關${bestKm.toFixed(1)}+無${endlessKm.toFixed(1)})`
+        : `${totalKm.toFixed(1)} km`;
       document.getElementById('recBestStage').textContent = `第${G.records.bestStage || 1}關`;
       document.getElementById('recDex').textContent = `${(G.records.defeatedBossIds || []).length}/${STAGES.length}`;
+      const endlessBtn = document.getElementById('btnEndlessMode');
+      if (endlessBtn) {
+        const unlocked = isEndlessUnlocked();
+        endlessBtn.className = `px-btn ${unlocked ? 'gold' : 'slate'} full`;
+        endlessBtn.innerHTML = unlocked
+          ? `${pxIcon('fire')} 無盡 BOSS 挑戰（最高 ${endlessKm.toFixed(1)} km）`
+          : `${pxIcon('fire')} 無盡 BOSS 挑戰（通關 1 次解鎖）`;
+      }
 
       const myDog = getPlayableDogById(G.selectedDogId);
       document.getElementById('selectedSkillBar').innerHTML = `<b>${myDog.name}（${myDog.breed}）專屬技能 · ${myDog.skillName}</b><br/>${myDog.skillDesc}`;
@@ -4580,6 +4614,7 @@
               G.records.nick = '';
               G.records.pinHash = '';
               G.records.bestKm = 0;
+              G.records.endlessBestKm = 0;
               G.records.bestStage = 1;
               G.records.defeatedBossIds = [];
               G.records.clearCount = 0;
@@ -4655,6 +4690,7 @@
       if (!prog) return;
       const bossOrder = ['boss_street', 'boss_park', 'boss_tech', 'boss_grave', 'boss_hell', 'boss_egypt', 'boss_space'];
       if (Number(prog.bestKm) > (G.records.bestKm || 0)) G.records.bestKm = Number(prog.bestKm);
+      if (Number(prog.endlessBestKm) > (G.records.endlessBestKm || 0)) G.records.endlessBestKm = Number(prog.endlessBestKm);
       if (Number(prog.bestStage) > (G.records.bestStage || 1)) G.records.bestStage = Number(prog.bestStage);
       if (Number(prog.clearCount) > (G.records.clearCount || 0)) G.records.clearCount = Number(prog.clearCount);
       const merged = new Set(G.records.defeatedBossIds || []);
@@ -4671,11 +4707,13 @@
       const bossOrder = ['boss_street', 'boss_park', 'boss_tech', 'boss_grave', 'boss_hell', 'boss_egypt', 'boss_space'];
       if (!prog) {
         G.records.bestKm = 0;
+        G.records.endlessBestKm = 0;
         G.records.bestStage = 1;
         G.records.defeatedBossIds = [];
         G.records.clearCount = 0;
       } else {
         G.records.bestKm = Number(prog.bestKm) || 0;
+        G.records.endlessBestKm = Number(prog.endlessBestKm) || 0;
         G.records.bestStage = Math.max(1, Number(prog.bestStage) || 1);
         G.records.clearCount = Math.max(0, Number(prog.clearCount) || 0);
         if (Array.isArray(prog.defeatedBossIds)) {
@@ -4773,17 +4811,20 @@
           <div style="font-size:10px;color:#9badb7;margin-top:5px;">${statusMsg}</div>
         </div>
         <table class="lb-table">
-          <thead><tr><th>#</th><th>遛狗達人</th><th>狗狗</th><th>最高關</th><th>最遠距離</th></tr></thead>
+          <thead><tr><th>#</th><th>遛狗達人</th><th>狗狗</th><th>通關/無盡</th><th>總距離</th></tr></thead>
           <tbody>
             ${rows.map((r, idx) => {
               const d = getPlayableDogById(r.dogId);
               const rCls = idx === 0 ? 'lb-rank-1' : (idx === 1 ? 'lb-rank-2' : (idx === 2 ? 'lb-rank-3' : ''));
+              const cKm = Number(r.bestKm) || 0;
+              const eKm = Number(r.endlessBestKm) || 0;
+              const tKm = Number(r.totalKm != null ? r.totalKm : (cKm + eKm));
               return `<tr class="${rCls}">
                 <td>${idx + 1}</td>
                 <td>${r.nick}</td>
                 <td>${d.name}</td>
-                <td>第${r.bestStage}關</td>
-                <td><b>${Number(r.bestKm).toFixed(1)} km</b></td>
+                <td style="font-size:10px;">${cKm.toFixed(1)} / ${eKm.toFixed(1)}</td>
+                <td><b>${tKm.toFixed(1)} km</b></td>
               </tr>`;
             }).join('')}
           </tbody>
@@ -4877,6 +4918,8 @@
             nick: G.records.nick,
             pinHash: G.records.pinHash,
             bestKm: G.records.bestKm || 0,
+            endlessBestKm: G.records.endlessBestKm || 0,
+            totalKm: getTotalCombinedKm(G.records),
             bestStage: G.records.bestStage || 1,
             bossCount: (G.records.defeatedBossIds || []).length,
             defeatedBossIds: G.records.defeatedBossIds || [],
@@ -5184,6 +5227,7 @@
       SFX.bark();
       PVP.active = false;
       G.mode = 'solo';
+      G.endlessMode = false;
       G.stageIdx = 0;
       G.encounterStep = 0;
       G.distanceKm = 0;
@@ -5197,8 +5241,44 @@
       });
     }
 
+    function pickNextEndlessStageIdx(prevIdx = -1) {
+      if (!Array.isArray(G.endlessBag) || G.endlessBag.length === 0) {
+        const fresh = [0, 1, 2, 3, 4, 5, 6];
+        for (let i = fresh.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [fresh[i], fresh[j]] = [fresh[j], fresh[i]];
+        }
+        if (prevIdx >= 0 && fresh[0] === prevIdx) {
+          fresh.push(fresh.shift());
+        }
+        G.endlessBag = fresh;
+      }
+      return G.endlessBag.shift();
+    }
+
+    function startEndlessRun() {
+      if (!isEndlessUnlocked()) {
+        SFX.defeat();
+        showToast('完成 1 次全 7 關通關即可解鎖「無盡 BOSS 挑戰模式」！', 2600);
+        return;
+      }
+      SFX.hyperSprint();
+      PVP.active = false;
+      G.mode = 'solo';
+      G.endlessMode = true;
+      G.endlessRunKm = 0;
+      G.endlessStreak = 0;
+      G.endlessBag = [];
+      G.stageIdx = pickNextEndlessStageIdx(-1);
+      G.encounterStep = 3; // Always BOSS battles!
+      G.stageFirstWinDone = false;
+      G.bag = { treat: G.selectedDogId === 'corgi' ? 2 : 1, radar: 1, leash: 1, water: 1 };
+      showScreen('battleScreen');
+      startCurrentSoloEncounter(false);
+    }
+
     function getCurrentStageObj() { return STAGES[Math.min(G.stageIdx, STAGES.length - 1)]; }
-    function getActiveLevelForStage(stageObj) { return G.startLevel === 2 ? 2 : stageObj.defaultLv; }
+    function getActiveLevelForStage(stageObj) { return (G.endlessMode || G.startLevel === 2) ? 2 : stageObj.defaultLv; }
 
     function buildStageAmbientHtml(stageId) {
       if (stageId === 1) {
@@ -5639,8 +5719,8 @@
       applyStageTheme(stageObj);
       renderBattle();
 
-      // Switch 8-bit BGM automatically (+1 semitone per stage cleared!)
-      BGM.play(isBoss ? 'boss' : 'walk', G.stageIdx);
+      // Switch 8-bit BGM automatically (+1 semitone per stage cleared; +1 per Endless streak up to +8!)
+      BGM.play(isBoss ? 'boss' : 'walk', G.endlessMode ? Math.min(G.endlessStreak, 8) : G.stageIdx);
 
       const afterIntro = () => {
         showVsBattleIntro(
@@ -5859,13 +5939,15 @@
       if (G.mode === 'solo') {
         const st = getCurrentStageObj();
         const mLbl = getMinionLabel(st);
-        hz.textContent = st.badge;
+        hz.textContent = G.endlessMode ? `無盡·${st.name}` : st.badge;
         he.style.display = 'inline-flex';
-        he.innerHTML = G.isBossBattle ? `${pxIcon('crown')} BOSS戰` : `${mLbl} ${G.encounterStep + 1}/3`;
+        he.innerHTML = G.endlessMode
+          ? `${pxIcon('fire')} 第 ${G.endlessStreak + 1} 戰`
+          : (G.isBossBattle ? `${pxIcon('crown')} BOSS戰` : `${mLbl} ${G.encounterStep + 1}/3`);
         he.className = `hud-pill ${G.isBossBattle ? 'boss' : ''}`;
-        hd.innerHTML = `${pxIcon('pin')} ${G.distanceKm.toFixed(1)} km`;
+        hd.innerHTML = `${pxIcon('pin')} ${(G.endlessMode ? G.endlessRunKm : G.distanceKm).toFixed(1)} km`;
       } else {
-        hz.textContent = m.level === 2 ? 'PvP LV2' : 'PvP LV1';
+        hz.textContent = `PvP LV${m.level}${PVP.skillsEnabled ? '·技能' : ''}`;
         he.style.display = 'none';
         hd.innerHTML = `${pxIcon('globe')} 房 ${PVP.roomCode || ''}`;
       }
@@ -6323,7 +6405,7 @@
         status = 'SUDDEN_DEATH';
         undeadTriggered = true;
       }
-      // Playable Boss 4 (Bone Dog): player ALSO keeps "Already Died Once" resurrection!
+      // Playable Boss 4 (Bone Dog): player ALSO keeps "Already Died Once" resurrection! (Solo & PvP skillsEnabled!)
       if (
         G.mode === 'solo' && G.selectedDogId === 'boss_grave' &&
         status === 'ENEMY_WIN' && !G.bossState.playerUndeadUsed
@@ -6331,6 +6413,18 @@
         G.bossState.playerUndeadUsed = true;
         status = 'SUDDEN_DEATH';
         playerUndeadTriggered = true;
+      }
+      if (G.mode === 'pvp' && PVP.skillsEnabled && (status === 'PLAYER_WIN' || status === 'ENEMY_WIN')) {
+        const loserSeat = status === 'PLAYER_WIN' ? 1 : 0;
+        const winnerSeat = 1 - loserSeat;
+        const loserDog = m.seats[loserSeat].dogId;
+        const winnerDog = m.seats[winnerSeat].dogId;
+        if (loserDog === 'boss_grave' && winnerDog !== 'secret_godzilla' && !m.seats[loserSeat].undeadUsed) {
+          m.seats[loserSeat].undeadUsed = true;
+          status = 'SUDDEN_DEATH';
+          if (loserSeat === mySeatIdx()) playerUndeadTriggered = true;
+          else undeadTriggered = true;
+        }
       }
 
       if (isSilentReplay) { finalizeTurnTransition(status); return; }
@@ -6627,6 +6721,64 @@
 
       clearBossTimers();
 
+      // ===== ENDLESS BOSS RUSH MODE END (7 RANDOM BOSSES, 1 LOSS = GAME OVER!) =====
+      if (G.endlessMode) {
+        if (iWon) {
+          SFX.victory();
+          const sprintTier = computeSprintTier(m, mySeatIdx());
+          const { total, notes } = computeWinKmBonus(enemy.kmWin, m.suddenDeath, sprintTier);
+          G.endlessRunKm = Number((G.endlessRunKm + total).toFixed(1));
+          G.endlessStreak++;
+          if (G.endlessRunKm > (G.records.endlessBestKm || 0)) {
+            G.records.endlessBestKm = G.endlessRunKm;
+          }
+          saveRecords(G.records);
+          pushScoreToCloud(false);
+          const drop = grantRandomWalkItem();
+          if (enemy.defeatQuote) showBubble('enemy', enemy.defeatQuote, 3200);
+          const nextIdx = pickNextEndlessStageIdx(G.stageIdx);
+          const nextStage = STAGES[nextIdx];
+          const tierBanner = `<div class="sprint-tier-badge ${sprintTier.cls}">${pxIcon(sprintTier.icon)} <span>${sprintTier.reason} → ${sprintTier.title}！</span></div>`;
+          openModal(`${pxIcon('fire')} 無盡連勝第 ${G.endlessStreak} 隻 BOSS！`, `
+            ${tierBanner}
+            <p>擊敗 <b>${enemy.name}</b>！無盡距離 <b style="color:var(--green-light)">+${total.toFixed(1)} km</b>${notes.length ? `（${notes.join(' · ')}）` : ''}</p>
+            <p>本次無盡累積：<b style="color:var(--gold-light);font-size:17px;">${G.endlessRunKm.toFixed(1)} km</b>（總排名距離：${getTotalCombinedKm(G.records).toFixed(1)} km）</p>
+            <div style="background:#141120;border:2px solid var(--green-light);padding:6px;font-size:12px;">${pxIcon('bag')} 戰利品：<b>${pxIcon(drop.iconKey)} ${drop.name}</b>！</div>
+            <p style="color:#ffd080;margin-top:6px;">下一位隨機登場：<b>【${nextStage.name}】BOSS ${nextStage.boss.name}</b>！</p>
+          `, [{
+            label: `${sprintTier.title}迎戰下一隻 BOSS！`,
+            cls: sprintTier.tier === 3 ? 'gold' : 'green',
+            onClick: () => {
+              const oldSt = st;
+              G.stageIdx = nextIdx;
+              G.encounterStep = 3;
+              G.stageFirstWinDone = false;
+              if (G.selectedDogId === 'corgi') G.bag.treat = (G.bag.treat || 0) + 1;
+              playStageSprintTransition(oldSt, nextStage, () => startCurrentSoloEncounter(false), sprintTier);
+            }
+          }]);
+        } else {
+          // Endless Mode: ONE LOSS = IMMEDIATE GAME OVER (NO CONTINUE!)
+          SFX.defeat();
+          if (G.endlessRunKm > (G.records.endlessBestKm || 0)) G.records.endlessBestKm = G.endlessRunKm;
+          saveRecords(G.records);
+          pushScoreToCloud(false);
+          openModal(`${pxIcon('fire')} 無盡挑戰結束！（無法續關）`, `
+            <div style="background:#141120;border:2px solid var(--red-light);padding:10px;text-align:center;margin-bottom:8px;">
+              <div style="font-size:12px;color:#b8c4dc;">敗給【${enemy.name}】· 無盡連勝止步</div>
+              <div style="font-family:var(--px-font);font-size:22px;color:var(--gold-light);margin:6px 0;">${G.endlessRunKm.toFixed(1)} km</div>
+              <div style="font-size:12px;color:var(--green-light);">本輪連勝：<b>${G.endlessStreak} 隻 BOSS</b></div>
+            </div>
+            <p style="font-size:12px;text-align:center;">通關最佳 <b>${Number(G.records.bestKm || 0).toFixed(1)} km</b> ＋ 無盡最佳 <b>${Number(G.records.endlessBestKm || 0).toFixed(1)} km</b><br/>＝ 排行榜總距離：<b style="color:var(--gold-light);font-size:15px;">${getTotalCombinedKm(G.records).toFixed(1)} km</b></p>
+          `, [
+            { label: '重新挑戰無盡模式', cls: 'gold', onClick: () => startEndlessRun() },
+            { label: '查看排行榜', cls: 'purple', onClick: () => { returnToCover(); openLeaderboardModal(); } },
+            { label: '返回大廳', cls: 'slate', onClick: () => returnToCover() }
+          ]);
+        }
+        return;
+      }
+
       // ===== BOSS BATTLE END =====
       if (iWon) {
         SFX.victory();
@@ -6826,7 +6978,7 @@
       pvpGoOnline();
       const code = String(Math.floor(1000 + Math.random() * 9000));
       await pvpDb.ref(`rooms/${code}`).set({
-        code, level: G.startLevel, status: 'waiting',
+        code, level: G.startLevel, skillsEnabled: false, status: 'waiting',
         seed: Math.floor(Math.random() * 2147483647), createdAt: Date.now(),
         matchScore: { 0: 0, 1: 0 },
         seats: { 0: { name: getNick(), dogId: G.selectedDogId, ready: false, online: true }, 1: null }
@@ -6976,9 +7128,19 @@
       btn.className = `px-btn ${myReady ? 'slate' : 'green'}`;
       document.getElementById('pvpLv1Btn').classList.toggle('selected', data.level === 1);
       document.getElementById('pvpLv2Btn').classList.toggle('selected', data.level === 2);
+      const skOn = !!data.skillsEnabled;
+      const skOffBtn = document.getElementById('pvpSkillOffBtn');
+      const skOnBtn = document.getElementById('pvpSkillOnBtn');
+      if (skOffBtn) skOffBtn.classList.toggle('selected', !skOn);
+      if (skOnBtn) skOnBtn.classList.toggle('selected', skOn);
+      const ruleSum = document.getElementById('pvpRuleSummary');
+      if (ruleSum) {
+        ruleSum.innerHTML = `目前規則：<b>LV ${data.level || 1}</b> · <b style="color:${skOn ? '#63f5ff' : '#a7f070'};">${skOn ? '技能亂鬥（開啟角色技能！）' : '純牌技（關閉技能）'}</b>`;
+      }
     }
 
     function pvpSetRoomLevel(lv) { if (PVP.mySeat === 0 && PVP.roomRef) { SFX.click(); PVP.roomRef.child('level').set(lv); } }
+    function pvpSetRoomSkills(on) { if (PVP.mySeat === 0 && PVP.roomRef) { SFX.click(); PVP.roomRef.child('skillsEnabled').set(!!on); } }
     function pvpToggleReady() {
       if (!PVP.roomRef || !PVP.roomData) return;
       SFX.click();
@@ -6987,14 +7149,23 @@
     }
 
     function startPvpMatchFromRoom(data) {
-      PVP.active = true; PVP._scoreRecorded = false; G.mode = 'pvp'; G.isBossBattle = false;
+      PVP.active = true; PVP._scoreRecorded = false; PVP.skillsEnabled = !!data.skillsEnabled;
+      G.mode = 'pvp'; G.endlessMode = false; G.isBossBattle = false;
       setGameSeed(data.seed || 12345);
       const d0 = getPlayableDogById(data.seats[0].dogId);
       const d1 = getPlayableDogById(data.seats[1].dogId);
+      const s0Nullified = PVP.skillsEnabled && d1.id === 'secret_godzilla' && d0.id !== 'secret_godzilla';
+      const s1Nullified = PVP.skillsEnabled && d0.id === 'secret_godzilla' && d1.id !== 'secret_godzilla';
       G.match = createMatchState(data.level || 1, 3,
-        { dogId: d0.id, style: d0.style, palette: d0.palette, name: data.seats[0].name },
-        { dogId: d1.id, style: d1.style, palette: d1.palette, name: data.seats[1].name }
+        { dogId: d0.id, style: d0.style, palette: d0.palette, name: data.seats[0].name, catChaos: PVP.skillsEnabled && d0.id === 'boss_egypt' && !s0Nullified, undeadUsed: false },
+        { dogId: d1.id, style: d1.style, palette: d1.palette, name: data.seats[1].name, catChaos: PVP.skillsEnabled && d1.id === 'boss_egypt' && !s1Nullified, undeadUsed: false }
       );
+      if (PVP.skillsEnabled) {
+        if (d0.id === 'boss_space' && !s0Nullified) G.match.seats[0].deck.push('DRAW');
+        if (d1.id === 'boss_space' && !s1Nullified) G.match.seats[1].deck.push('DRAW');
+        if (d0.id === 'secret_godzilla') G.match.seats[0].deck.push('WIN');
+        if (d1.id === 'secret_godzilla') G.match.seats[1].deck.push('WIN');
+      }
       G.placedSlots = [null, null, null]; G.sdSelected = null; G.revealing = false; G.matchOver = false;
       PVP.appliedSeq = 0; PVP.appliedSeqSet = new Set(); PVP.pendingSeq = -1; PVP.actionQueue = [];
 
@@ -7096,7 +7267,7 @@
     function startPvpTurnTimer() {
       stopPvpTurnTimer();
       if (!PVP.active) return;
-      PVP.turnSecsLeft = 60;
+      PVP.turnSecsLeft = (PVP.skillsEnabled && G.match && (G.match.seats[0].dogId === 'boss_hell' || G.match.seats[1].dogId === 'boss_hell') && G.match.seats[0].dogId !== 'secret_godzilla' && G.match.seats[1].dogId !== 'secret_godzilla') ? 20 : 60;
       const el = document.getElementById('pvpTimer');
       el.classList.add('show'); el.classList.remove('warn'); el.textContent = `⏱ ${PVP.turnSecsLeft}s`;
       PVP.turnTimer = setInterval(() => {
