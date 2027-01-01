@@ -3551,6 +3551,7 @@
     const BGM = {
       enabled: true,
       track: null, // 'walk' | 'boss'
+      semitones: 0, // +1 semitone (half-step) per stage cleared; resets to 0 on cover screen!
       timer: null,
       step: 0,
       // Bouncy C-Major 8-bit Dog Walk Theme (16 steps)
@@ -3560,8 +3561,15 @@
       bossLead: [587, 587, 698, 659, 587, 523, 587, 0, 880, 784, 698, 659, 698, 659, 587, 523],
       bossBass: [147, 294, 147, 294, 131, 262, 131, 262, 117, 233, 131, 262, 147, 220, 147, 220],
 
-      play(trackName) {
+      setSemitones(n) {
+        this.semitones = Math.max(0, Number(n) || 0);
+      },
+      pitchMult() {
+        return Math.pow(2, (this.semitones || 0) / 12);
+      },
+      play(trackName, semitones) {
         this.track = trackName;
+        if (semitones !== undefined) this.setSemitones(semitones);
         if (!this.enabled) { this.stopTimer(); return; }
         this.stopTimer();
         this.step = 0;
@@ -3573,8 +3581,9 @@
           const leadArr = this.track === 'boss' ? this.bossLead : this.walkLead;
           const bassArr = this.track === 'boss' ? this.bossBass : this.walkBass;
           const i = this.step % leadArr.length;
-          const lf = leadArr[i];
-          const bf = bassArr[i];
+          const mult = this.pitchMult();
+          const lf = leadArr[i] * mult;
+          const bf = bassArr[i] * mult;
           if (lf > 0) this.playNote(lf, stepMs * 0.00078, 'square', 0.028);
           if (bf > 0) this.playNote(bf, stepMs * 0.00085, 'triangle', 0.042);
           this.step++;
@@ -3597,7 +3606,7 @@
       stopTimer() {
         if (this.timer) { clearInterval(this.timer); this.timer = null; }
       },
-      stop() { this.stopTimer(); this.track = null; }
+      stop() { this.stopTimer(); this.track = null; this.semitones = 0; }
     };
 
     function toggleBgm() {
@@ -5502,8 +5511,8 @@
       applyStageTheme(stageObj);
       renderBattle();
 
-      // Switch 8-bit BGM automatically!
-      BGM.play(isBoss ? 'boss' : 'walk');
+      // Switch 8-bit BGM automatically (+1 semitone per stage cleared!)
+      BGM.play(isBoss ? 'boss' : 'walk', G.stageIdx);
 
       const afterIntro = () => {
         showVsBattleIntro(
@@ -6834,7 +6843,7 @@
       PVP.appliedSeq = 0; PVP.appliedSeqSet = new Set(); PVP.pendingSeq = -1; PVP.actionQueue = [];
 
       applyStageTheme(data.level === 2 ? STAGES[1] : STAGES[0]);
-      BGM.play('boss');
+      BGM.play('boss', 0);
       showScreen('battleScreen');
       renderBattle();
       const meSeat = G.match.seats[mySeatIdx()];
