@@ -3244,6 +3244,10 @@
       const p = palette || PLAYER_DOGS[0].palette;
       const f = frame % 2;
 
+      // Full-body Enemy Secret Godzilla (5% Legendary Encounter in Endless Mode!)
+      if (style === 'secret_godzilla') {
+        return buildPoseDogSvg(p, 'bark', f, 'secret_godzilla', false);
+      }
       // Full-body Boss 5: 地獄三頭犬 (3 heads on fiery full body!)
       if (style === 'boss_cerberus') {
         const yOff = f === 0 ? 0 : 1;
@@ -3756,6 +3760,7 @@
       endlessRunKm: 0,
       endlessStreak: 0,
       endlessBag: [],
+      endlessSecretBoss: false,
       currentEnemy: null,
       isBossBattle: false,
       match: null,
@@ -5256,6 +5261,20 @@
       return G.endlessBag.shift();
     }
 
+    const ENDLESS_SECRET_GODZILLA_ENEMY = {
+      id: 'secret_godzilla', name: '哥斯拉', title: '傳說神祕亂入 BOSS', style: 'secret_godzilla', aiTier: 4, kmWin: 5.0, kmLose: 1.0,
+      skillId: 'destroyAll', skillTitle: '破壞一切（5% 傳說亂入！）',
+      skillDesc: '5% 超稀有神祕亂入！怪獸之王震懾全場——取消我方角色能力，且牌庫額外暗藏 +1 張「必贏」卡！擊敗即可狂飆 +5.0 km！',
+      palette: { fur: '#2d5c48', light: '#5a8f74', ear: '#00e5ff', blush: '#fee761', collar: '#e43b44' },
+      intro: '吼喔喔！！散步踩到我條尾啦！！準備迎接原子吐息！！',
+      defeatQuote: '吼…居然連怪獸之王都輸俾你同你個飛人主人…算你犀利，我返大海潛水先！'
+    };
+
+    function rollEndlessNextEncounter(prevIdx) {
+      G.endlessSecretBoss = Math.random() < 0.05;
+      return G.endlessSecretBoss ? 0 : pickNextEndlessStageIdx(prevIdx);
+    }
+
     function startEndlessRun() {
       if (!isEndlessUnlocked()) {
         SFX.defeat();
@@ -5269,7 +5288,7 @@
       G.endlessRunKm = 0;
       G.endlessStreak = 0;
       G.endlessBag = [];
-      G.stageIdx = pickNextEndlessStageIdx(-1);
+      G.stageIdx = rollEndlessNextEncounter(-1);
       G.encounterStep = 3; // Always BOSS battles!
       G.stageFirstWinDone = false;
       G.bag = { treat: G.selectedDogId === 'corgi' ? 2 : 1, radar: 1, leash: 1, water: 1 };
@@ -5676,7 +5695,8 @@
       resetGameRng();
       const stageObj = getCurrentStageObj();
       const isBoss = G.encounterStep === 3;
-      const enemy = isBoss ? stageObj.boss : stageObj.minions[G.encounterStep];
+      const isEnemyGodzilla = G.endlessMode && G.endlessSecretBoss;
+      const enemy = isEnemyGodzilla ? ENDLESS_SECRET_GODZILLA_ENEMY : (isBoss ? stageObj.boss : stageObj.minions[G.encounterStep]);
       const level = getActiveLevelForStage(stageObj);
       const maxRounds = isBoss ? 3 : 1;
 
@@ -5691,8 +5711,9 @@
       G.bossState.skillNote = '';
 
       const myDog = getPlayableDogById(G.selectedDogId);
-      const playerIsPharaohCat = myDog.id === 'boss_egypt';
       const godzillaNullify = myDog.id === 'secret_godzilla';
+      const playerNullified = isEnemyGodzilla && !godzillaNullify;
+      const playerIsPharaohCat = myDog.id === 'boss_egypt' && !playerNullified;
       G.match = createMatchState(
         level, maxRounds,
         { dogId: myDog.id, style: myDog.style, palette: myDog.palette, name: myDog.name, catChaos: playerIsPharaohCat },
@@ -5702,9 +5723,13 @@
       if (godzillaNullify) {
         G.match.seats[0].deck.push('WIN');
       }
-      // Playable Boss 7 (Alien 3-Eyed Dog): secretly adds +1 hidden DRAW card to player's deck!
-      if (myDog.id === 'boss_space') {
+      // Playable Boss 7 (Alien 3-Eyed Dog): secretly adds +1 hidden DRAW card (cancelled if facing Enemy Godzilla!)
+      if (myDog.id === 'boss_space' && !playerNullified) {
         G.match.seats[0].deck.push('DRAW');
+      }
+      // Enemy 5% Secret Godzilla: +1 extra WIN card (unless player is ALSO Godzilla!)
+      if (isEnemyGodzilla && !godzillaNullify) {
+        G.match.seats[1].deck.push('WIN');
       }
       // Enemy Boss 7 (Alien 3-Eyed Dog): secretly adds +1 hidden DRAW card to its deck (cancelled if player is Godzilla!)
       if (isBoss && enemy.skillId === 'thirdEye' && !godzillaNullify) {
@@ -5858,8 +5883,9 @@
         }
       }
 
-      // ===== PLAYABLE UNLOCKED BOSS PARTNER SKILLS (retain authentic BOSS powers!) =====
-      if (!m.suddenDeath && m.seats[1].committed) {
+      // ===== PLAYABLE UNLOCKED BOSS PARTNER SKILLS (cancelled if facing 5% Secret Enemy Godzilla!) =====
+      const enemyIsGodzilla = G.endlessMode && G.endlessSecretBoss && G.selectedDogId !== 'secret_godzilla';
+      if (!m.suddenDeath && m.seats[1].committed && !enemyIsGodzilla) {
         const myId = G.selectedDogId;
         if (myId === 'boss_street') {
           // 流浪狗大佬：街頭叫囂擾敵，曝光敵方 1 格出牌線索（小弟直接透視，BOSS 二選一）
@@ -5939,7 +5965,7 @@
       if (G.mode === 'solo') {
         const st = getCurrentStageObj();
         const mLbl = getMinionLabel(st);
-        hz.textContent = G.endlessMode ? `無盡·${st.name}` : st.badge;
+        hz.textContent = G.endlessMode ? (G.endlessSecretBoss ? '神祕亂入!' : `無盡·${st.name}`) : st.badge;
         he.style.display = 'inline-flex';
         he.innerHTML = G.endlessMode
           ? `${pxIcon('fire')} 第 ${G.endlessStreak + 1} 戰`
@@ -6736,15 +6762,16 @@
           pushScoreToCloud(false);
           const drop = grantRandomWalkItem();
           if (enemy.defeatQuote) showBubble('enemy', enemy.defeatQuote, 3200);
-          const nextIdx = pickNextEndlessStageIdx(G.stageIdx);
+          const nextIdx = rollEndlessNextEncounter(G.stageIdx);
           const nextStage = STAGES[nextIdx];
+          const nextEnemyName = G.endlessSecretBoss ? '【5% 傳說神祕亂入】哥斯拉！！' : `【${nextStage.name}】BOSS ${nextStage.boss.name}`;
           const tierBanner = `<div class="sprint-tier-badge ${sprintTier.cls}">${pxIcon(sprintTier.icon)} <span>${sprintTier.reason} → ${sprintTier.title}！</span></div>`;
           openModal(`${pxIcon('fire')} 無盡連勝第 ${G.endlessStreak} 隻 BOSS！`, `
             ${tierBanner}
             <p>擊敗 <b>${enemy.name}</b>！無盡距離 <b style="color:var(--green-light)">+${total.toFixed(1)} km</b>${notes.length ? `（${notes.join(' · ')}）` : ''}</p>
             <p>本次無盡累積：<b style="color:var(--gold-light);font-size:17px;">${G.endlessRunKm.toFixed(1)} km</b>（總排名距離：${getTotalCombinedKm(G.records).toFixed(1)} km）</p>
             <div style="background:#141120;border:2px solid var(--green-light);padding:6px;font-size:12px;">${pxIcon('bag')} 戰利品：<b>${pxIcon(drop.iconKey)} ${drop.name}</b>！</div>
-            <p style="color:#ffd080;margin-top:6px;">下一位隨機登場：<b>【${nextStage.name}】BOSS ${nextStage.boss.name}</b>！</p>
+            <p style="color:${G.endlessSecretBoss ? '#63f5ff' : '#ffd080'};margin-top:6px;">下一位隨機登場：<b>${nextEnemyName}</b>！</p>
           `, [{
             label: `${sprintTier.title}迎戰下一隻 BOSS！`,
             cls: sprintTier.tier === 3 ? 'gold' : 'green',
