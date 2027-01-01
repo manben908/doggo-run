@@ -5263,15 +5263,15 @@
 
     const ENDLESS_SECRET_GODZILLA_ENEMY = {
       id: 'secret_godzilla', name: '哥斯拉', title: '傳說神祕亂入 BOSS', style: 'secret_godzilla', aiTier: 4, kmWin: 5.0, kmLose: 1.0,
-      skillId: 'destroyAll', skillTitle: '破壞一切（5% 傳說亂入！）',
-      skillDesc: '5% 超稀有神祕亂入！怪獸之王震懾全場——取消我方角色能力，且牌庫額外暗藏 +1 張「必贏」卡！擊敗即可狂飆 +5.0 km！',
+      skillId: 'destroyAll', skillTitle: '破壞一切（7% 傳說亂入！）',
+      skillDesc: '7% 超稀有神祕亂入！怪獸之王震懾全場——取消我方角色能力，且牌庫額外暗藏 +1 張「必贏」卡！擊敗即可狂飆 +5.0 km！',
       palette: { fur: '#2d5c48', light: '#5a8f74', ear: '#00e5ff', blush: '#fee761', collar: '#e43b44' },
       intro: '吼喔喔！！散步踩到我條尾啦！！準備迎接原子吐息！！',
       defeatQuote: '吼…居然連怪獸之王都輸俾你同你個飛人主人…算你犀利，我返大海潛水先！'
     };
 
     function rollEndlessNextEncounter(prevIdx) {
-      G.endlessSecretBoss = Math.random() < 0.05;
+      G.endlessSecretBoss = Math.random() < 0.07;
       return G.endlessSecretBoss ? 0 : pickNextEndlessStageIdx(prevIdx);
     }
 
@@ -6764,7 +6764,7 @@
           if (enemy.defeatQuote) showBubble('enemy', enemy.defeatQuote, 3200);
           const nextIdx = rollEndlessNextEncounter(G.stageIdx);
           const nextStage = STAGES[nextIdx];
-          const nextEnemyName = G.endlessSecretBoss ? '【5% 傳說神祕亂入】哥斯拉！！' : `【${nextStage.name}】BOSS ${nextStage.boss.name}`;
+          const nextEnemyName = G.endlessSecretBoss ? '【7% 傳說神祕亂入】哥斯拉！！' : `【${nextStage.name}】BOSS ${nextStage.boss.name}`;
           const tierBanner = `<div class="sprint-tier-badge ${sprintTier.cls}">${pxIcon(sprintTier.icon)} <span>${sprintTier.reason} → ${sprintTier.title}！</span></div>`;
           openModal(`${pxIcon('fire')} 無盡連勝第 ${G.endlessStreak} 隻 BOSS！`, `
             ${tierBanner}
