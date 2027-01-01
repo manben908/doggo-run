@@ -625,15 +625,26 @@
 
     .record-strip {
       display: flex;
+      flex-wrap: nowrap;
       justify-content: space-between;
       align-items: center;
       background: #181425;
       border: 2px solid #5a6988;
-      padding: 5px 9px;
-      font-size: 11px;
-      gap: 6px;
+      padding: 5px 7px;
+      font-size: clamp(9.5px, 2.7vw, 11px);
+      gap: 4px;
+      white-space: nowrap;
+      overflow: hidden;
     }
-    .record-strip b { font-family: var(--px-font); color: var(--gold-light); font-size: 10px; }
+    .record-strip > span {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .record-strip b { font-family: var(--px-font); color: var(--gold-light); font-size: clamp(8.5px, 2.35vw, 10px); }
+    .record-strip .rec-sub { font-family: var(--ui-font); color: #b8c4dc; font-size: clamp(8.5px, 2.3vw, 10px); font-weight: 700; margin-left: 2px; }
 
     .lv-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
     .lv-opt {
@@ -2055,9 +2066,9 @@
         <div id="selectedSkillBar" class="selected-skill-bar"></div>
 
         <div class="record-strip">
-          <span><span data-px="trophy"></span> 最遠：<b id="recBestKm">0.0 km</b></span>
-          <span><span data-px="map"></span> 最高：<b id="recBestStage">第1關</b></span>
-          <span><span data-px="crown"></span> BOSS：<b id="recDex">0/7</b></span>
+          <span><span data-px="trophy"></span>最遠:<b id="recBestKm">0.0km</b></span>
+          <span><span data-px="map"></span>最高:<b id="recBestStage">第1關</b></span>
+          <span><span data-px="crown"></span>BOSS:<b id="recDex">0/7</b></span>
         </div>
 
         <div class="cover-actions">
@@ -4527,9 +4538,9 @@
       const totalKm = getTotalCombinedKm(G.records);
       const bestKm = Number(G.records.bestKm || 0);
       const endlessKm = Number(G.records.endlessBestKm || 0);
-      document.getElementById('recBestKm').textContent = endlessKm > 0
-        ? `${totalKm.toFixed(1)} km (關${bestKm.toFixed(1)}+無${endlessKm.toFixed(1)})`
-        : `${totalKm.toFixed(1)} km`;
+      document.getElementById('recBestKm').innerHTML = endlessKm > 0
+        ? `${totalKm.toFixed(1)}km<span class="rec-sub">(${bestKm.toFixed(1)}+${endlessKm.toFixed(1)})</span>`
+        : `${totalKm.toFixed(1)}km`;
       document.getElementById('recBestStage').textContent = `第${G.records.bestStage || 1}關`;
       document.getElementById('recDex').textContent = `${(G.records.defeatedBossIds || []).length}/${STAGES.length}`;
       const endlessBtn = document.getElementById('btnEndlessMode');
