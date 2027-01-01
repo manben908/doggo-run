@@ -2621,7 +2621,7 @@
         vsQuotes: ['宇宙霸主出巡，中路牌面一覽無遺！', '三隻眼睇住，主人飄高啲都冇事！']
       },
       {
-        id: 'secret_godzilla', isBossDog: true, isSecret: true, stageNum: 1, name: '哥斯拉', breed: '神祕傳說怪獸', origin: '怪獸之王·通關2次解鎖', style: 'secret_godzilla', sizeScale: 1.25,
+        id: 'secret_godzilla', isBossDog: true, isSecret: true, stageNum: 1, name: '哥斯拉', breed: '神祕傳說怪獸', origin: '怪獸之王·通關2次解鎖', style: 'secret_godzilla', sizeScale: 1.62,
         skillId: 'destroyAll', skillName: '破壞一切',
         skillDesc: '對戰取消對手所有角色能力（含貓貓無視規則與 BOSS 技）！每回合 100% 發動直覺（直接透視＋整行推理），牌庫再多 1 張「必贏」卡！',
         traits: ['破壞一切', '100%直覺', '額外必贏卡'],
@@ -2944,7 +2944,8 @@
         boss_robo: 1.20,
         boss_bone: 1.14,
         boss_alien: 1.18,
-        boss_cerberus: 1.38
+        boss_cerberus: 1.38,
+        secret_godzilla: 1.62
       };
       return map[styleOrId] || 0.92;
     }
@@ -5080,10 +5081,11 @@
       bottle.classList.remove('show');
       fx.classList.remove('show');
 
+      const csDims = getDogPixelDims(myDog.style, 52, 44);
       duo.className = 'cs-duo';
       duo.innerHTML = `
         <div id="csOwnerSlot" class="owner-wrap flying" style="margin-bottom:10px;">${buildOwnerSvg('fly')}</div>
-        <div id="csDogSlot" data-pose="run" style="width:52px;height:44px;">${buildPoseDogSvg(myDog.palette, 'run', 0)}</div>
+        <div id="csDogSlot" data-pose="run" style="width:${csDims.w}px;height:${csDims.h}px;">${buildPoseDogSvg(myDog.palette, 'run', 0, myDog.style)}</div>
       `;
 
       const sniffPxSvg = `<svg width="20" height="18" viewBox="0 0 10 9" shape-rendering="crispEdges" class="px-type-blink"><rect x="1" y="6" width="2" height="2" fill="#fff4e0"/><rect x="4" y="4" width="2" height="2" fill="#fff4e0"/><rect x="7" y="2" width="2" height="2" fill="#fee761"/></svg>`;
@@ -5146,11 +5148,12 @@
       document.getElementById('csWaterBottle').classList.remove('show');
       document.getElementById('csFx').classList.remove('show');
 
+      const vDims = getDogPixelDims(myDog.style, 56, 48);
       duo.className = 'cs-duo';
       duo.style.left = '8%';
       duo.innerHTML = `
         <div class="owner-wrap ${t.tier >= 2 ? 'flying' : ''}" style="margin-bottom:${t.tier >= 2 ? '12px' : '2px'};">${buildOwnerSvg(t.tier >= 2 ? 'fly' : 'stand')}</div>
-        <div id="csDogSlot" data-pose="run" style="width:56px;height:48px;">${buildPoseDogSvg(myDog.palette, 'run', 0, myDog.style)}</div>
+        <div id="csDogSlot" data-pose="run" style="width:${vDims.w}px;height:${vDims.h}px;">${buildPoseDogSvg(myDog.palette, 'run', 0, myDog.style)}</div>
       `;
 
       fighters.style.visibility = 'hidden';
@@ -5194,11 +5197,12 @@
       document.getElementById('csWaterBottle').classList.remove('show');
       document.getElementById('csFx').classList.remove('show');
 
+      const sDims = getDogPixelDims(myDog.style, 56, 48);
       duo.className = 'cs-duo';
       duo.style.left = '8%';
       duo.innerHTML = `
         <div class="owner-wrap flying" style="margin-bottom:12px;">${buildOwnerSvg('fly')}</div>
-        <div id="csDogSlot" data-pose="run" style="width:56px;height:48px;">${buildPoseDogSvg(myDog.palette, 'run', 0, myDog.style)}</div>
+        <div id="csDogSlot" data-pose="run" style="width:${sDims.w}px;height:${sDims.h}px;">${buildPoseDogSvg(myDog.palette, 'run', 0, myDog.style)}</div>
       `;
 
       fighters.style.visibility = 'hidden';
