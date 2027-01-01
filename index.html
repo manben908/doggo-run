@@ -567,16 +567,22 @@
     /* Middle Cover Runway: Selected dog drags flying owner across the middle! */
     .cover-runway {
       position: relative;
-      z-index: 2;
+      z-index: 6;
       width: 100%;
       max-width: 540px;
-      height: 86px;
-      flex: 0 0 86px;
-      overflow-x: hidden;
+      height: 106px;
+      flex: 0 0 106px;
+      overflow-x: clip;
       overflow-y: visible;
       display: flex;
       align-items: flex-end;
       pointer-events: none;
+    }
+    .cover-rules-corner {
+      position: absolute;
+      top: calc(8px + var(--safe-top));
+      right: 10px;
+      z-index: 15;
     }
     .cover-runner {
       position: absolute;
@@ -1991,6 +1997,7 @@
 
     <!-- ==================== COVER SCREEN ==================== -->
     <section id="coverScreen" class="screen active">
+      <button type="button" class="px-btn sm slate cover-rules-corner" onclick="openRulesModal()"><span data-px="book"></span> 圖鑑規則</button>
       <div class="cover-sky-clouds">
         <div class="px-cloud c1"></div>
         <div class="px-cloud c2"></div>
@@ -2028,7 +2035,6 @@
           <button type="button" class="px-btn red" onclick="openPvpLobby()"><span data-px="globe"></span> 真人 PvP</button>
           <button type="button" id="btnCoverLogin" class="px-btn blue" onclick="openAccountLoginModal()"><span data-px="paw"></span> 帳號登入</button>
           <button type="button" class="px-btn purple" onclick="openLeaderboardModal()"><span data-px="trophy"></span> 雲端排行</button>
-          <button type="button" class="px-btn slate" onclick="openRulesModal()"><span data-px="book"></span> 圖鑑規則</button>
         </div>
       </div>
 
