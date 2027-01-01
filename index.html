@@ -354,6 +354,23 @@
         linear-gradient(180deg, #070614 0% 28%, #130e30 28% 54%, #221750 54% 76%, #3f386e 76% 100%);
       background-size: 64px 64px, 8px 8px, 100% 100%;
     }
+    .cover-banner-art.theme-secret_godzilla {
+      background-image:
+        repeating-conic-gradient(rgba(0,229,255,0.14) 0% 25%, transparent 0% 50%),
+        linear-gradient(180deg, #0b1929 0% 34%, #1a3b47 34% 62%, #d77643 62% 78%, #1f2b38 78% 100%);
+      background-size: 8px 8px, 100% 100%;
+    }
+    .boss-pick-btn.secret.unlocked {
+      background: #102a38;
+      border-color: #00e5ff;
+      color: #63f5ff;
+      box-shadow: 0 0 0 2px #181425, 0 3px 0 #000;
+    }
+    .boss-pick-btn.secret.selected {
+      background: #00e5ff;
+      border-color: #fee761;
+      color: #181425;
+    }
     .boss-parade {
       display: flex;
       justify-content: center;
@@ -2339,7 +2356,8 @@
         boss_grave: 'assets/boss_4_bone.jpg',
         boss_hell: 'assets/boss_5_cerberus.jpg',
         boss_egypt: 'assets/boss_6_pharaoh.jpg',
-        boss_space: 'assets/boss_7_alien.jpg'
+        boss_space: 'assets/boss_7_alien.jpg',
+        secret_godzilla: 'assets/secret_godzilla.jpg'
       },
       minions: {
         m1_1: 'assets/minion_m1_1.jpg', m1_2: 'assets/minion_m1_2.jpg', m1_3: 'assets/minion_m1_3.jpg',
@@ -2358,6 +2376,7 @@
       'assets/dog_shiba.jpg', 'assets/dog_corgi.jpg', 'assets/dog_golden.jpg', 'assets/dog_husky.jpg',
       'assets/boss_1_street.jpg', 'assets/boss_2_poodle.jpg', 'assets/boss_3_robo.jpg', 'assets/boss_4_bone.jpg',
       'assets/boss_5_cerberus.jpg', 'assets/boss_6_pharaoh.jpg', 'assets/boss_7_alien.jpg',
+      'assets/secret_godzilla.jpg',
       'assets/minion_m1_1.jpg', 'assets/minion_m1_2.jpg', 'assets/minion_m1_3.jpg',
       'assets/minion_m2_1.jpg', 'assets/minion_m2_2.jpg', 'assets/minion_m2_3.jpg',
       'assets/minion_m3_1.jpg', 'assets/minion_m3_2.jpg', 'assets/minion_m3_3.jpg',
@@ -2594,10 +2613,23 @@
         palette: { fur: '#70e000', light: '#ccff99', ear: '#2b9348', blush: '#ff85b3', collar: '#63c7ff' },
         bark: '三隻眼已經睇穿你中路啦！',
         vsQuotes: ['宇宙霸主出巡，中路牌面一覽無遺！', '三隻眼睇住，主人飄高啲都冇事！']
+      },
+      {
+        id: 'secret_godzilla', isBossDog: true, isSecret: true, stageNum: 1, name: '哥斯拉', breed: '神祕傳說怪獸', origin: '怪獸之王·通關2次解鎖', style: 'secret_godzilla', sizeScale: 1.25,
+        skillId: 'destroyAll', skillName: '破壞一切',
+        skillDesc: '對戰取消對手所有角色能力（含貓貓無視規則與 BOSS 技）！每回合 100% 發動直覺（直接透視＋整行推理），牌庫再多 1 張「必贏」卡！',
+        traits: ['破壞一切', '100%直覺', '額外必贏卡'],
+        stats: [{ label: '破壞力', val: 5 }, { label: '直覺力', val: 5 }, { label: '威壓感', val: 5 }],
+        palette: { fur: '#2d5c48', light: '#5a8f74', ear: '#00e5ff', blush: '#fee761', collar: '#e43b44' },
+        bark: '吼喔喔！！破壞一切！！（主人快飛出大氣層啦！）',
+        vsQuotes: ['吼！！你嘅角色能力喺怪獸之王面前全部無效！', '原子吐息充能完畢——直覺全開，必贏卡上膛！']
       }
     ];
 
     function isBossDogUnlocked(id) {
+      if (id === 'secret_godzilla') {
+        return (G.records && Number(G.records.clearCount) || 0) >= 2;
+      }
       return (G.records && Array.isArray(G.records.defeatedBossIds)) ? G.records.defeatedBossIds.includes(id) : false;
     }
 
@@ -2978,6 +3010,38 @@
       const p = palette || PLAYER_DOGS[0].palette;
       const f = frame % 2;
       const helmetOn = forceHelmet !== null ? forceHelmet : isSpaceHelmetActive();
+      // Secret Legendary Kaiju Sprite: 哥斯拉 (16-bit glowing cyan atomic dorsal fins + red dog collar + atomic breath!)
+      if (breedStyle === 'secret_godzilla') {
+        const stepY = pose === 'run' ? (f === 0 ? -1 : 1) : (pose === 'bark' ? -1 : 0);
+        const legL = (pose === 'run' && f === 1) ? 16 : 15;
+        const legR = (pose === 'run' && f === 0) ? 16 : 15;
+        const breath = pose === 'bark'
+          ? `<rect x="21" y="5" width="4" height="2" fill="#00e5ff"/><rect x="22" y="4" width="3" height="4" fill="#63f5ff" opacity="0.65"/>`
+          : '';
+        return `<svg viewBox="0 0 24 22" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" style="overflow:visible;">
+          <g transform="translate(0, ${stepY})">
+            <!-- Glowing Atomic Cyan Dorsal Fins -->
+            <rect x="6" y="4" width="2" height="2" fill="#00e5ff"/><rect x="5" y="7" width="3" height="3" fill="#63f5ff"/>
+            <rect x="4" y="11" width="3" height="3" fill="#00e5ff"/>
+            <!-- Heavy Kaiju Tail -->
+            <rect x="0" y="15" width="6" height="3" fill="#1e4235"/><rect x="2" y="13" width="5" height="3" fill="#2d5c48"/>
+            <!-- Body & Belly -->
+            <rect x="6" y="8" width="9" height="9" fill="#2d5c48"/><rect x="11" y="10" width="4" height="6" fill="#5a8f74"/>
+            <!-- Cute Red Dog Collar + Gold Bell -->
+            <rect x="10" y="7" width="6" height="2" fill="#e43b44"/><rect x="15" y="8" width="2" height="2" fill="#fee761"/>
+            <!-- Head & Grinning Jaw -->
+            <rect x="10" y="2" width="8" height="5" fill="#2d5c48"/><rect x="16" y="4" width="5" height="2" fill="#2d5c48"/>
+            <rect x="16" y="6" width="4" height="1" fill="#e43b44"/><rect x="17" y="5" width="1" height="1" fill="#ffffff"/>
+            <rect x="14" y="3" width="2" height="1" fill="#fee761"/>
+            <!-- Tiny T-Rex Arm -->
+            <rect x="15" y="10" width="3" height="2" fill="#2d5c48"/>
+            <!-- Stomping Legs -->
+            <rect x="7" y="${legL}" width="3" height="5" fill="#1e4235"/><rect x="12" y="${legR}" width="3" height="5" fill="#1e4235"/>
+            ${breath}
+          </g>
+          ${helmetOn ? buildRoundHelmetOverlay(15, 5, 6.2) : ''}
+        </svg>`;
+      }
       // Standalone custom full-body BOSS sprites (Cerberus, Pharaoh Cat, Alien 3-Eyed Dog, Bone Dog)
       if (breedStyle === 'boss_cerberus' || breedStyle === 'boss_pharaoh_cat' || breedStyle === 'boss_alien' || breedStyle === 'boss_bone') {
         const inner = buildEnemyFullBodySvg(breedStyle, p, f)
@@ -3666,7 +3730,7 @@
         if (raw) return JSON.parse(raw);
       } catch (e) {}
       return {
-        bestKm: 0, bestStage: 1, defeatedBossIds: [], seenFtue: false,
+        bestKm: 0, bestStage: 1, defeatedBossIds: [], clearCount: 0, seenFtue: false,
         dogId: 'shiba', nick: '', pinHash: '', gasUrl: ''
       };
     }
@@ -3762,6 +3826,12 @@
 
     function triggerBossRoundSkillBanner() {
       if (G.mode !== 'solo' || !G.isBossBattle || !G.currentEnemy || !G.match) return;
+      // Secret Godzilla【破壞一切】: cancels ALL enemy BOSS skills!
+      if (G.selectedDogId === 'secret_godzilla') {
+        clearBossTimers();
+        G.bossState.skillNote = '哥斯拉【破壞一切】已震懾並取消敵方 BOSS 能力！';
+        return;
+      }
       const m = G.match;
       const sk = G.currentEnemy.skillId;
       G.bossState.skillNote = '';
@@ -4387,28 +4457,37 @@
         picker.appendChild(btn);
       }
 
-      // Render Unlockable BOSS Partner Picker (7 stage BOSSes — unlocked once defeated!)
+      // Render Unlockable BOSS & Secret Partner Picker (7 stage BOSSes + Secret Godzilla on 2 clears!)
       const bossPicker = document.getElementById('coverBossPicker');
       if (bossPicker) {
-        const unlockedCount = UNLOCKABLE_BOSS_DOGS.filter(b => isBossDogUnlocked(b.id)).length;
-        bossPicker.innerHTML = `<div class="boss-parade-lbl">${pxIcon('crown')} 通關解鎖 BOSS 夥伴（保留專屬技能！） ${unlockedCount}/7</div>`;
+        const normalBosses = UNLOCKABLE_BOSS_DOGS.filter(b => !b.isSecret);
+        const unlockedCount = normalBosses.filter(b => isBossDogUnlocked(b.id)).length;
+        const clears = Number(G.records.clearCount) || 0;
+        bossPicker.innerHTML = `<div class="boss-parade-lbl">${pxIcon('crown')} 通關解鎖 BOSS 與神祕夥伴（保留專屬技能！） ${unlockedCount}/7 · 通關 ${clears} 次</div>`;
         for (const b of UNLOCKABLE_BOSS_DOGS) {
           const unlocked = isBossDogUnlocked(b.id);
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = `boss-pick-btn ${unlocked ? 'unlocked' : 'locked'} ${b.id === G.selectedDogId ? 'selected' : ''}`;
-          btn.title = unlocked ? `${b.name}（${b.skillName}）` : `擊敗第 ${b.stageNum} 關 BOSS 後解鎖`;
+          btn.className = `boss-pick-btn ${b.isSecret ? 'secret' : ''} ${unlocked ? 'unlocked' : 'locked'} ${b.id === G.selectedDogId ? 'selected' : ''}`;
+          btn.title = unlocked
+            ? `${b.name}（${b.skillName}）`
+            : (b.isSecret ? `完成 2 次全 7 關通關解鎖（目前 ${clears}/2）` : `擊敗第 ${b.stageNum} 關 BOSS 後解鎖`);
           btn.innerHTML = `
             <div class="boss-pick-thumb ${unlocked ? '' : 'boss-silhouette'}">
               ${renderPortraitHtml(b.id, b.style, b.palette, unlocked ? b.name : '???')}
               ${unlocked ? '' : '<span class="boss-q-mark" style="font-size:15px;">?</span>'}
             </div>
-            <span class="boss-pick-name">${unlocked ? b.name : `關${b.stageNum}?`}</span>
+            <span class="boss-pick-name">${unlocked ? b.name : (b.isSecret ? `神祕${clears}/2` : `關${b.stageNum}?`)}</span>
           `;
           btn.onclick = () => {
             if (!unlocked) {
               SFX.defeat();
-              showToast(`擊敗第 ${b.stageNum} 關 BOSS 即可解鎖並帶佢出街遛狗！`, 2400);
+              showToast(
+                b.isSecret
+                  ? `完成 2 次全 7 關通關（目前 ${clears}/2）即可解鎖傳說神祕角色！`
+                  : `擊敗第 ${b.stageNum} 關 BOSS 即可解鎖並帶佢出街遛狗！`,
+                2600
+              );
               return;
             }
             SFX.bark();
@@ -4503,6 +4582,7 @@
               G.records.bestKm = 0;
               G.records.bestStage = 1;
               G.records.defeatedBossIds = [];
+              G.records.clearCount = 0;
               if (UNLOCKABLE_BOSS_DOGS.some(b => b.id === G.selectedDogId)) {
                 G.selectedDogId = 'shiba';
                 G.records.dogId = 'shiba';
@@ -5528,17 +5608,22 @@
 
       const myDog = getPlayableDogById(G.selectedDogId);
       const playerIsPharaohCat = myDog.id === 'boss_egypt';
+      const godzillaNullify = myDog.id === 'secret_godzilla';
       G.match = createMatchState(
         level, maxRounds,
         { dogId: myDog.id, style: myDog.style, palette: myDog.palette, name: myDog.name, catChaos: playerIsPharaohCat },
-        { dogId: enemy.id, style: enemy.style, palette: enemy.palette, name: enemy.name, catChaos: !!enemy.catChaos }
+        { dogId: enemy.id, style: enemy.style, palette: enemy.palette, name: enemy.name, catChaos: godzillaNullify ? false : !!enemy.catChaos }
       );
+      // Playable Secret Godzilla: +1 extra WIN (必贏) card in every match!
+      if (godzillaNullify) {
+        G.match.seats[0].deck.push('WIN');
+      }
       // Playable Boss 7 (Alien 3-Eyed Dog): secretly adds +1 hidden DRAW card to player's deck!
       if (myDog.id === 'boss_space') {
         G.match.seats[0].deck.push('DRAW');
       }
-      // Enemy Boss 7 (Alien 3-Eyed Dog): secretly adds +1 hidden DRAW card to its deck (NOT shown on lightboard!)
-      if (isBoss && enemy.skillId === 'thirdEye') {
+      // Enemy Boss 7 (Alien 3-Eyed Dog): secretly adds +1 hidden DRAW card to its deck (cancelled if player is Godzilla!)
+      if (isBoss && enemy.skillId === 'thirdEye' && !godzillaNullify) {
         G.match.seats[1].deck.push('DRAW');
       }
       G.placedSlots = [null, null, null];
@@ -5559,7 +5644,13 @@
           { dogId: enemy.id, style: enemy.style, palette: enemy.palette, name: enemy.name, quote: enemy.intro },
           isBoss,
           () => {
-            if (isBoss && enemy.skillTitle) {
+            if (godzillaNullify && (isBoss || enemy.catChaos)) {
+              SFX.hyperSprint();
+              setPlayerBattlePose('bark', 'stand', 750);
+              triggerBossRoundSkillBanner();
+              showToast('哥斯拉【破壞一切】發動！已取消對手所有角色能力！', 3000);
+              renderBattle();
+            } else if (isBoss && enemy.skillTitle) {
               // Special BOSS Skill Briefing Modal with Big Portrait BEFORE player acts!
               showBossSkillIntroModal(enemy, () => {
                 SFX.bark();
@@ -5736,6 +5827,12 @@
         } else if (myId === 'boss_space') {
           // 外星三眼狗：第三隻眼透視，每回合直接看穿對手 ② 中路！
           G.matchBuffs.peekedSlots[1] = true;
+        } else if (myId === 'secret_godzilla') {
+          // 哥斯拉【破壞一切】：100% 發動直覺（直接透視 ① 左路 + ③ 右路二選一感應 + 整行推理！）
+          G.matchBuffs.peekedSlots[0] = true;
+          G.matchBuffs.slotHints[2] = buildSlotHintForCard(m.seats[1].committed[2], 'eitherOr');
+          const gClue = buildRowLogicHint(m.seats[1].committed, m.level);
+          G.matchBuffs.rowClue = `哥斯拉直覺（100%發動）：${gClue.replace(/^嗅覺推理：/, '')}`;
         }
       }
     }
@@ -5866,10 +5963,10 @@
      * - Blinking = currently placed in player's uncommitted slot
      * - Off = already played & revealed
      */
-    function buildSideLampStates(level, playedHistory, pendingPlaced, extraDraws) {
+    function buildSideLampStates(level, playedHistory, pendingPlaced, extraDraws, extraWins = 0) {
       const baseCounts = level === 2
-        ? { R: 3, B: 3, G: 3, WIN: 1, DRAW: 1 + (extraDraws || 0) }
-        : { R: 3, B: 3, G: 3, WIN: 0, DRAW: extraDraws || 0 };
+        ? { R: 3, B: 3, G: 3, WIN: 1 + (extraWins || 0), DRAW: 1 + (extraDraws || 0) }
+        : { R: 3, B: 3, G: 3, WIN: extraWins || 0, DRAW: extraDraws || 0 };
       const played = countDeck(playedHistory || []);
       const pending = countDeck((pendingPlaced || []).filter(Boolean));
       const order = ['R', 'B', 'G', 'WIN', 'DRAW'];
@@ -5897,11 +5994,14 @@
       const opp = m.seats[oppIdx];
 
       const baseDraw = m.level === 2 ? 1 : 0;
+      const baseWin = m.level === 2 ? 1 : 0;
       const myTotalDraw = countDeck(me.deck).DRAW + countDeck(me.playedHistory).DRAW;
+      const myTotalWin = countDeck(me.deck).WIN + countDeck(me.playedHistory).WIN;
       const myExtraDraw = Math.max(0, myTotalDraw - baseDraw);
+      const myExtraWin = Math.max(0, myTotalWin - baseWin);
       const myPending = !me.committed && !m.suddenDeath ? G.placedSlots : [];
 
-      const myLamps = buildSideLampStates(m.level, me.playedHistory, myPending, myExtraDraw);
+      const myLamps = buildSideLampStates(m.level, me.playedHistory, myPending, myExtraDraw, myExtraWin);
       const oppLamps = opp.catChaos
         ? buildSideLampStates(m.level, [], [], 0).map(l => ({ ...l, state: 'off' }))
         : buildSideLampStates(m.level, opp.playedHistory, [], 0);
@@ -6156,10 +6256,11 @@
         if (!m.seats[seat].catChaos && !removeCardsFromDeck(m.seats[seat].deck, payload.cards)) return;
         m.seats[seat].committed = payload.cards.slice();
 
-        // Boss 7 (Alien 3-Eyed Dog): once per match, peeks at player's Middle card [1] and counters it!
+        // Boss 7 (Alien 3-Eyed Dog): once per match, peeks at player's Middle card [1] and counters it! (Cancelled by Godzilla!)
         if (
           G.mode === 'solo' && seat === 0 && G.isBossBattle && G.currentEnemy &&
-          G.currentEnemy.skillId === 'thirdEye' && !G.bossState.thirdEyeUsed && m.seats[1].committed
+          G.currentEnemy.skillId === 'thirdEye' && !G.bossState.thirdEyeUsed && m.seats[1].committed &&
+          G.selectedDogId !== 'secret_godzilla'
         ) {
           const pMid = payload.cards[1];
           const counterMap = { R: 'B', B: 'G', G: 'R' };
@@ -6211,7 +6312,8 @@
       let playerUndeadTriggered = false;
       if (
         G.mode === 'solo' && G.isBossBattle && G.currentEnemy &&
-        G.currentEnemy.skillId === 'undead' && status === 'PLAYER_WIN' && !G.bossState.undeadUsed
+        G.currentEnemy.skillId === 'undead' && status === 'PLAYER_WIN' && !G.bossState.undeadUsed &&
+        G.selectedDogId !== 'secret_godzilla'
       ) {
         G.bossState.undeadUsed = true;
         status = 'SUDDEN_DEATH';
@@ -6587,8 +6689,18 @@
             }
           }]);
         } else {
+          // Completed all 7 stages! Increment clearCount; unlock Secret Godzilla on 2nd full clear!
+          const prevClears = Number(G.records.clearCount) || 0;
+          G.records.clearCount = prevClears + 1;
+          saveRecords(G.records);
+          const godzillaNote = G.records.clearCount === 2
+            ? `<div style="margin:8px 0;padding:8px 10px;background:#102a38;border:3px solid #00e5ff;color:#63f5ff;font-size:12px;font-weight:900;">${pxIcon('fire')} 傳說神祕角色解鎖！！完成 2 次全通關，【哥斯拉】已加入你的遛狗行列（能力：破壞一切）！</div>`
+            : (G.records.clearCount === 1
+              ? `<div style="margin:8px 0;padding:7px 9px;background:#1b1f33;border:2px solid var(--gold);color:var(--gold-light);font-size:12px;">全通關次數：<b>1 / 2</b>——再通關 1 次即可解鎖傳說神祕角色【？？？】！</div>`
+              : `<div style="margin:6px 0;font-size:11px;color:#63f5ff;">累積全通關次數：<b>${G.records.clearCount} 次</b></div>`);
           openModal(`${pxIcon('trophy')} 宇宙全制霸！傳說級散步！`, `
             ${bossQuoteBox}
+            ${godzillaNote}
             <div style="text-align:center;margin:4px 0;">
               <div style="font-size:13px;color:var(--gold-light);">連外星三眼狗都甘拜下風！主人終於可以落地了！</div>
               <div style="font-family:var(--px-font);font-size:24px;color:var(--green-light);margin:8px 0;">${G.distanceKm.toFixed(1)} km</div>
@@ -7089,7 +7201,7 @@
       // 3. 7 Stages + 4 Dog Skills + 4 Items + Asset Registry
       assert('7 stages present', STAGES.length === 7);
       assert('7 stage asset paths mapped', Object.keys(ASSETS.stages).length === 7);
-      assert('7 boss asset paths mapped', Object.keys(ASSETS.bosses).length === 7);
+      assert('7+ boss & secret asset paths mapped', Object.keys(ASSETS.bosses).length >= 7 && !!ASSETS.bosses.secret_godzilla);
       assert('4 dog asset paths mapped', Object.keys(ASSETS.dogs).length === 4);
       assert('4 walk items defined', Object.keys(WALK_ITEMS).length === 4);
 
