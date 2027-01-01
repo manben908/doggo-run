@@ -4656,6 +4656,7 @@
       const bossOrder = ['boss_street', 'boss_park', 'boss_tech', 'boss_grave', 'boss_hell', 'boss_egypt', 'boss_space'];
       if (Number(prog.bestKm) > (G.records.bestKm || 0)) G.records.bestKm = Number(prog.bestKm);
       if (Number(prog.bestStage) > (G.records.bestStage || 1)) G.records.bestStage = Number(prog.bestStage);
+      if (Number(prog.clearCount) > (G.records.clearCount || 0)) G.records.clearCount = Number(prog.clearCount);
       const merged = new Set(G.records.defeatedBossIds || []);
       if (Array.isArray(prog.defeatedBossIds)) {
         for (const id of prog.defeatedBossIds) if (id) merged.add(id);
@@ -4672,9 +4673,11 @@
         G.records.bestKm = 0;
         G.records.bestStage = 1;
         G.records.defeatedBossIds = [];
+        G.records.clearCount = 0;
       } else {
         G.records.bestKm = Number(prog.bestKm) || 0;
         G.records.bestStage = Math.max(1, Number(prog.bestStage) || 1);
+        G.records.clearCount = Math.max(0, Number(prog.clearCount) || 0);
         if (Array.isArray(prog.defeatedBossIds)) {
           G.records.defeatedBossIds = Array.from(new Set(prog.defeatedBossIds.filter(Boolean)));
         } else if (Number(prog.bossCount) > 0) {
@@ -4683,7 +4686,7 @@
           G.records.defeatedBossIds = [];
         }
       }
-      if (UNLOCKABLE_BOSS_DOGS.some(b => b.id === G.selectedDogId) && !G.records.defeatedBossIds.includes(G.selectedDogId)) {
+      if (UNLOCKABLE_BOSS_DOGS.some(b => b.id === G.selectedDogId) && !isBossDogUnlocked(G.selectedDogId)) {
         G.selectedDogId = 'shiba';
         G.records.dogId = 'shiba';
       }
@@ -4877,6 +4880,7 @@
             bestStage: G.records.bestStage || 1,
             bossCount: (G.records.defeatedBossIds || []).length,
             defeatedBossIds: G.records.defeatedBossIds || [],
+            clearCount: Number(G.records.clearCount) || 0,
             dogId: G.selectedDogId
           })
         });
@@ -6693,6 +6697,7 @@
           const prevClears = Number(G.records.clearCount) || 0;
           G.records.clearCount = prevClears + 1;
           saveRecords(G.records);
+          pushScoreToCloud(false);
           const godzillaNote = G.records.clearCount === 2
             ? `<div style="margin:8px 0;padding:8px 10px;background:#102a38;border:3px solid #00e5ff;color:#63f5ff;font-size:12px;font-weight:900;">${pxIcon('fire')} 傳說神祕角色解鎖！！完成 2 次全通關，【哥斯拉】已加入你的遛狗行列（能力：破壞一切）！</div>`
             : (G.records.clearCount === 1

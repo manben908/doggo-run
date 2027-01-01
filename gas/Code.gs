@@ -1,8 +1,8 @@
 /**
- * 狗狗奔跑吧 Doggo Run! — Google Apps Script Backend v1.1
- * Sheets required (auto-created on first request):
+ * 狗狗奔跑吧 Doggo Run! — Google Apps Script Backend v1.2
+ * Sheets required (auto-created / auto-upgraded on first request):
  *   - Users: [nick, pinHash, dogId, createdAt, lastLoginAt]
- *   - Leaderboard: [nick, bestKm, bestStage, bossCount, dogId, updatedAt, defeatedBossIds]
+ *   - Leaderboard: [nick, bestKm, bestStage, bossCount, dogId, updatedAt, defeatedBossIds, clearCount]
  *   - Visits: [visitorHash, lastDate]
  *
  * Deployment / Update:
@@ -13,6 +13,7 @@
  */
 
 var BOSS_ORDER = ['boss_street', 'boss_park', 'boss_tech', 'boss_grave', 'boss_hell', 'boss_egypt', 'boss_space'];
+var LB_HEADERS = ['nick', 'bestKm', 'bestStage', 'bossCount', 'dogId', 'updatedAt', 'defeatedBossIds', 'clearCount'];
 
 function getOrCreateSheet(name, headers) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -22,7 +23,7 @@ function getOrCreateSheet(name, headers) {
     sh.appendRow(headers);
     sh.getRange(1, 1, 1, headers.length).setFontWeight('bold');
   } else if (sh.getLastColumn() < headers.length) {
-    // Auto-upgrade existing sheet header if new columns were added (v1.0 -> v1.1)
+    // Auto-upgrade existing sheet header if new columns were added (v1.0/v1.1 -> v1.2)
     for (var c = sh.getLastColumn() + 1; c <= headers.length; c++) {
       sh.getRange(1, c).setValue(headers[c - 1]).setFontWeight('bold');
     }
@@ -70,7 +71,7 @@ function doGet(e) {
   if (action === 'visit') {
     return handleVisit(e.parameter.vid || '');
   }
-  return jsonOut({ ok: true, service: 'doggo-run-gas-v1.1' });
+  return jsonOut({ ok: true, service: 'doggo-run-gas-v1.2' });
 }
 
 function doPost(e) {
@@ -87,21 +88,23 @@ function doPost(e) {
 }
 
 function getPlayerProgressByNick(nick) {
-  var lbSh = getOrCreateSheet('Leaderboard', ['nick', 'bestKm', 'bestStage', 'bossCount', 'dogId', 'updatedAt', 'defeatedBossIds']);
+  var lbSh = getOrCreateSheet('Leaderboard', LB_HEADERS);
   var rows = lbSh.getDataRange().getValues();
   for (var i = 1; i < rows.length; i++) {
     if (String(rows[i][0]) === nick) {
       var bossIds = parseBossIds(rows[i][6], rows[i][3]);
+      var clears = Math.max(0, parseInt(rows[i][7], 10) || 0);
       return {
         bestKm: Number(rows[i][1]) || 0,
         bestStage: Number(rows[i][2]) || 1,
         bossCount: Math.max(Number(rows[i][3]) || 0, bossIds.length),
         dogId: String(rows[i][4] || 'shiba'),
-        defeatedBossIds: bossIds
+        defeatedBossIds: bossIds,
+        clearCount: clears
       };
     }
   }
-  return { bestKm: 0, bestStage: 1, bossCount: 0, dogId: 'shiba', defeatedBossIds: [] };
+  return { bestKm: 0, bestStage: 1, bossCount: 0, dogId: 'shiba', defeatedBossIds: [], clearCount: 0 };
 }
 
 function handleLogin(body) {
@@ -132,7 +135,7 @@ function handleLogin(body) {
     status: 'registered',
     nick: nick,
     dogId: dogId,
-    progress: { bestKm: 0, bestStage: 1, bossCount: 0, dogId: dogId, defeatedBossIds: [] }
+    progress: { bestKm: 0, bestStage: 1, bossCount: 0, dogId: dogId, defeatedBossIds: [], clearCount: 0 }
   });
 }
 
@@ -143,6 +146,7 @@ function handleSubmitScore(body) {
   var bestStage = Math.min(7, Math.max(1, parseInt(body.bestStage, 10) || 1));
   var inBossIds = Array.isArray(body.defeatedBossIds) ? body.defeatedBossIds : parseBossIds(body.defeatedBossIds, body.bossCount);
   var bossCount = Math.min(7, Math.max(inBossIds.length, parseInt(body.bossCount, 10) || 0));
+  var clearCount = Math.max(0, parseInt(body.clearCount, 10) || 0);
   var dogId = String(body.dogId || 'shiba');
 
   if (!nick || !pinHash) return jsonOut({ ok: false, error: '請先登入帳號' });
@@ -159,7 +163,7 @@ function handleSubmitScore(body) {
   }
   if (!verified) return jsonOut({ ok: false, error: '帳號驗證失敗' });
 
-  var lbSh = getOrCreateSheet('Leaderboard', ['nick', 'bestKm', 'bestStage', 'bossCount', 'dogId', 'updatedAt', 'defeatedBossIds']);
+  var lbSh = getOrCreateSheet('Leaderboard', LB_HEADERS);
   var rows = lbSh.getDataRange().getValues();
   var now = new Date().toISOString();
 
@@ -168,38 +172,41 @@ function handleSubmitScore(body) {
       var prevKm = Number(rows[i][1]) || 0;
       var prevStage = Number(rows[i][2]) || 1;
       var prevBossIds = parseBossIds(rows[i][6], rows[i][3]);
+      var prevClears = Math.max(0, parseInt(rows[i][7], 10) || 0);
       var mergedBossIds = mergeBossIds(prevBossIds, inBossIds);
       var newKm = Math.max(prevKm, bestKm);
       var newStage = Math.max(prevStage, bestStage);
       var newBoss = Math.min(7, Math.max(Number(rows[i][3]) || 0, bossCount, mergedBossIds.length));
-      lbSh.getRange(i + 1, 2, 1, 6).setValues([[newKm, newStage, newBoss, dogId, now, mergedBossIds.join(',')]]);
+      var newClears = Math.max(prevClears, clearCount);
+      lbSh.getRange(i + 1, 2, 1, 7).setValues([[newKm, newStage, newBoss, dogId, now, mergedBossIds.join(','), newClears]]);
       return jsonOut({
         ok: true,
         updated: true,
         bestKm: newKm,
         bestStage: newStage,
-        progress: { bestKm: newKm, bestStage: newStage, bossCount: newBoss, dogId: dogId, defeatedBossIds: mergedBossIds }
+        progress: { bestKm: newKm, bestStage: newStage, bossCount: newBoss, dogId: dogId, defeatedBossIds: mergedBossIds, clearCount: newClears }
       });
     }
   }
 
-  lbSh.appendRow([nick, bestKm, bestStage, bossCount, dogId, now, inBossIds.join(',')]);
+  lbSh.appendRow([nick, bestKm, bestStage, bossCount, dogId, now, inBossIds.join(','), clearCount]);
   return jsonOut({
     ok: true,
     created: true,
     bestKm: bestKm,
     bestStage: bestStage,
-    progress: { bestKm: bestKm, bestStage: bestStage, bossCount: bossCount, dogId: dogId, defeatedBossIds: inBossIds }
+    progress: { bestKm: bestKm, bestStage: bestStage, bossCount: bossCount, dogId: dogId, defeatedBossIds: inBossIds, clearCount: clearCount }
   });
 }
 
 function handleGetLeaderboard() {
-  var lbSh = getOrCreateSheet('Leaderboard', ['nick', 'bestKm', 'bestStage', 'bossCount', 'dogId', 'updatedAt', 'defeatedBossIds']);
+  var lbSh = getOrCreateSheet('Leaderboard', LB_HEADERS);
   var rows = lbSh.getDataRange().getValues();
   var list = [];
   for (var i = 1; i < rows.length; i++) {
     if (!rows[i][0]) continue;
     var bossIds = parseBossIds(rows[i][6], rows[i][3]);
+    var clears = Math.max(0, parseInt(rows[i][7], 10) || 0);
     list.push({
       nick: String(rows[i][0]),
       bestKm: Number(rows[i][1]) || 0,
@@ -207,7 +214,8 @@ function handleGetLeaderboard() {
       bossCount: Math.max(Number(rows[i][3]) || 0, bossIds.length),
       dogId: String(rows[i][4] || 'shiba'),
       updatedAt: String(rows[i][5] || ''),
-      defeatedBossIds: bossIds
+      defeatedBossIds: bossIds,
+      clearCount: clears
     });
   }
   list.sort(function(a, b) {
