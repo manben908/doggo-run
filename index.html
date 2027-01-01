@@ -2706,7 +2706,7 @@
       {
         id: 'secret_godzilla', isBossDog: true, isSecret: true, stageNum: 1, name: '狗斯拉', breed: '神祕傳說怪獸', origin: '怪獸之王·通關2次解鎖', style: 'secret_godzilla', sizeScale: 1.62,
         skillId: 'destroyAll', skillName: '破壞一切',
-        skillDesc: '對戰取消對手所有角色能力（含貓貓無視規則與 BOSS 技）！每回合 100% 發動直覺（直接透視＋整行推理），牌庫再多 1 張「必贏」卡！',
+        skillDesc: '對戰取消對手所有角色能力（含貓貓無視規則與 BOSS 技）！每回合 100% 隨機發動 1 種直覺（透視／二選一／機率／整行推理），牌庫再多 1 張「必贏」卡！',
         traits: ['破壞一切', '100%直覺', '額外必贏卡'],
         stats: [{ label: '破壞力', val: 5 }, { label: '直覺力', val: 5 }, { label: '威壓感', val: 5 }],
         palette: { fur: '#2d5c48', light: '#5a8f74', ear: '#00e5ff', blush: '#fee761', collar: '#e43b44' },
@@ -6187,11 +6187,22 @@
           // 外星三眼狗：第三隻眼透視，每回合直接看穿對手 ② 中路！
           G.matchBuffs.peekedSlots[1] = true;
         } else if (myId === 'secret_godzilla') {
-          // 狗斯拉【破壞一切】：100% 發動直覺（直接透視 ① 左路 + ③ 右路二選一感應 + 整行推理！）
-          G.matchBuffs.peekedSlots[0] = true;
-          G.matchBuffs.slotHints[2] = buildSlotHintForCard(m.seats[1].committed[2], 'eitherOr');
-          const gClue = buildRowLogicHint(m.seats[1].committed, m.level);
-          G.matchBuffs.rowClue = `狗斯拉直覺（100%發動）：${gClue.replace(/^嗅覺推理：/, '')}`;
+          // 狗斯拉【破壞一切】：每回合 100% 隨機只發動其中 1 種直覺（直接透視 / 二選一 / 機率推測 / 整行推理）！
+          const gzPick = Math.floor(Math.random() * 4);
+          const sIdx = Math.floor(Math.random() * 3);
+          if (gzPick === 0) {
+            G.matchBuffs.peekedSlots[sIdx] = true;
+            G.matchBuffs.rowClue = `狗斯拉直覺（透視）：直接看穿對手第 ${sIdx + 1} 路！`;
+          } else if (gzPick === 1) {
+            G.matchBuffs.slotHints[sIdx] = buildSlotHintForCard(m.seats[1].committed[sIdx], 'eitherOr');
+            G.matchBuffs.rowClue = `狗斯拉直覺（二選一）：已感應對手第 ${sIdx + 1} 路！`;
+          } else if (gzPick === 2) {
+            G.matchBuffs.slotHints[sIdx] = buildSlotHintForCard(m.seats[1].committed[sIdx], 'prob');
+            G.matchBuffs.rowClue = `狗斯拉直覺（機率）：已分析對手第 ${sIdx + 1} 路！`;
+          } else {
+            const gClue = buildRowLogicHint(m.seats[1].committed, m.level);
+            G.matchBuffs.rowClue = `狗斯拉直覺（推理）：${gClue.replace(/^嗅覺推理：/, '')}`;
+          }
         }
       }
     }
