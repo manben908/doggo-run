@@ -6068,7 +6068,12 @@
       }
       const rem = removeCardsFromDeck(me.deck, G.placedSlots.filter(Boolean));
       if (!rem) return;
-      const pool = shuffleCopy(rem);
+      // Use independent local Math.random() Fisher-Yates shuffle so PvP players never mirror each other's random picks!
+      const pool = rem.slice();
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
       for (let i = 0; i < 3; i++) if (!G.placedSlots[i] && pool.length) G.placedSlots[i] = pool.shift();
       renderLightboard(); renderClashBoard(); renderHandTray();
     }
