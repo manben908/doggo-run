@@ -1463,7 +1463,7 @@
         repeating-conic-gradient(#120e30 0% 25%, #09071a 0% 50%);
       background-size: 48px 48px, 16px 16px;
     }
-    /* 哥斯拉亂入：毀滅都市焦土＋原子藍／烈焰裂痕 */
+    /* 狗斯拉亂入：毀滅都市焦土＋原子藍／烈焰裂痕 */
     .clash-board.stage-godzilla {
       background-color: #160c12;
       background-image:
@@ -2704,7 +2704,7 @@
         vsQuotes: ['宇宙霸主出巡，中路牌面一覽無遺！', '三隻眼睇住，主人飄高啲都冇事！']
       },
       {
-        id: 'secret_godzilla', isBossDog: true, isSecret: true, stageNum: 1, name: '哥斯拉', breed: '神祕傳說怪獸', origin: '怪獸之王·通關2次解鎖', style: 'secret_godzilla', sizeScale: 1.62,
+        id: 'secret_godzilla', isBossDog: true, isSecret: true, stageNum: 1, name: '狗斯拉', breed: '神祕傳說怪獸', origin: '怪獸之王·通關2次解鎖', style: 'secret_godzilla', sizeScale: 1.62,
         skillId: 'destroyAll', skillName: '破壞一切',
         skillDesc: '對戰取消對手所有角色能力（含貓貓無視規則與 BOSS 技）！每回合 100% 發動直覺（直接透視＋整行推理），牌庫再多 1 張「必贏」卡！',
         traits: ['破壞一切', '100%直覺', '額外必贏卡'],
@@ -3100,7 +3100,7 @@
       const p = palette || PLAYER_DOGS[0].palette;
       const f = frame % 2;
       const helmetOn = forceHelmet !== null ? forceHelmet : isSpaceHelmetActive();
-      // Secret Legendary Kaiju Sprite: 哥斯拉 (16-bit glowing cyan atomic dorsal fins + pet red collar ONLY for player version!)
+      // Secret Legendary Kaiju Sprite: 狗斯拉 (16-bit glowing cyan atomic dorsal fins + pet red collar ONLY for player version!)
       if (breedStyle === 'secret_godzilla') {
         const stepY = pose === 'run' ? (f === 0 ? -1 : 1) : (pose === 'bark' ? -1 : 0);
         const legL = (pose === 'run' && f === 1) ? 16 : 15;
@@ -3992,7 +3992,7 @@
       // Secret Godzilla【破壞一切】: cancels ALL enemy BOSS skills!
       if (G.selectedDogId === 'secret_godzilla') {
         clearBossTimers();
-        G.bossState.skillNote = '哥斯拉【破壞一切】已震懾並取消敵方 BOSS 能力！';
+        G.bossState.skillNote = '狗斯拉【破壞一切】已震懾並取消敵方 BOSS 能力！';
         return;
       }
       const m = G.match;
@@ -5419,7 +5419,7 @@
     }
 
     const ENDLESS_SECRET_GODZILLA_ENEMY = {
-      id: 'secret_godzilla', name: '哥斯拉', title: '傳說神祕亂入 BOSS', style: 'secret_godzilla', aiTier: 4, kmWin: 5.0, kmLose: 1.0,
+      id: 'secret_godzilla', name: '狗斯拉', title: '傳說神祕亂入 BOSS', style: 'secret_godzilla', aiTier: 4, kmWin: 5.0, kmLose: 1.0,
       skillId: 'destroyAll', skillTitle: '破壞一切（7% 傳說亂入！）',
       skillDesc: '7% 超稀有神祕亂入！怪獸之王震懾全場——取消我方角色能力，且牌庫額外暗藏 +1 張「必贏」卡！擊敗即可狂飆 +5.0 km！',
       palette: { fur: '#2d5c48', light: '#5a8f74', ear: '#00e5ff', blush: '#fee761', collar: '#e43b44' },
@@ -5458,7 +5458,7 @@
 
     function buildStageAmbientHtml(stageId) {
       if (stageId === 'godzilla') {
-        // 哥斯拉專屬毀滅都市：已破壞塌陷大廈 + 冒煙燒毀車輛 + 舉起雙手高速四散逃跑的人群！
+        // 狗斯拉專屬毀滅都市：已破壞塌陷大廈 + 冒煙燒毀車輛 + 舉起雙手高速四散逃跑的人群！
         const ruinedBldg1 = `<svg width="54" height="74" viewBox="0 0 18 26" shape-rendering="crispEdges">
           <g class="amb-smoke-rise"><rect x="4" y="0" width="4" height="2" fill="#8b9bb4" opacity="0.75"/><rect x="7" y="2" width="5" height="2" fill="#5a6988" opacity="0.8"/></g>
           <rect x="2" y="5" width="4" height="3" fill="#2b2f45"/><rect x="6" y="7" width="3" height="2" fill="#2b2f45"/>
@@ -5811,9 +5811,9 @@
     // =========================================================================
     function buildStageEasterEggSvg(stageId) {
       if (stageId === 1) {
-        // 1. 城市：巨大像素哥斯拉 (Godzilla with glowing blue dorsal fins, fully visible!)
+        // 1. 城市：巨大像素狗斯拉 (Godzilla with glowing blue dorsal fins, fully visible!)
         return {
-          name: '哥斯拉',
+          name: '狗斯拉',
           top: 'auto',
           bottom: '16%',
           svg: `<svg width="78" height="70" viewBox="0 0 24 22" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
@@ -5998,7 +5998,7 @@
               SFX.hyperSprint();
               setPlayerBattlePose('bark', 'stand', 750);
               triggerBossRoundSkillBanner();
-              showToast('哥斯拉【破壞一切】發動！已取消對手所有角色能力！', 3000);
+              showToast('狗斯拉【破壞一切】發動！已取消對手所有角色能力！', 3000);
               renderBattle();
             } else if (isBoss && enemy.skillTitle) {
               // Special BOSS Skill Briefing Modal with Big Portrait BEFORE player acts!
@@ -6020,7 +6020,7 @@
       const triggerIntro = () => {
         if (isEnemyGodzilla) {
           SFX.dangerAlarm();
-          showCutin('注意⚠️！危險迫近！', '神祕傳說怪獸・哥斯拉亂入無盡戰場！', 2000, 'danger', afterIntro);
+          showCutin('注意⚠️！危險迫近！', '神祕傳說怪獸・狗斯拉亂入無盡戰場！', 2000, 'danger', afterIntro);
         } else {
           afterIntro();
         }
@@ -6187,11 +6187,11 @@
           // 外星三眼狗：第三隻眼透視，每回合直接看穿對手 ② 中路！
           G.matchBuffs.peekedSlots[1] = true;
         } else if (myId === 'secret_godzilla') {
-          // 哥斯拉【破壞一切】：100% 發動直覺（直接透視 ① 左路 + ③ 右路二選一感應 + 整行推理！）
+          // 狗斯拉【破壞一切】：100% 發動直覺（直接透視 ① 左路 + ③ 右路二選一感應 + 整行推理！）
           G.matchBuffs.peekedSlots[0] = true;
           G.matchBuffs.slotHints[2] = buildSlotHintForCard(m.seats[1].committed[2], 'eitherOr');
           const gClue = buildRowLogicHint(m.seats[1].committed, m.level);
-          G.matchBuffs.rowClue = `哥斯拉直覺（100%發動）：${gClue.replace(/^嗅覺推理：/, '')}`;
+          G.matchBuffs.rowClue = `狗斯拉直覺（100%發動）：${gClue.replace(/^嗅覺推理：/, '')}`;
         }
       }
     }
@@ -7013,7 +7013,7 @@
           if (enemy.defeatQuote) showBubble('enemy', enemy.defeatQuote, 3200);
           const nextIdx = rollEndlessNextEncounter(G.stageIdx);
           const nextStage = STAGES[nextIdx];
-          const nextEnemyName = G.endlessSecretBoss ? '【7% 傳說神祕亂入】哥斯拉！！' : `【${nextStage.name}】BOSS ${nextStage.boss.name}`;
+          const nextEnemyName = G.endlessSecretBoss ? '【7% 傳說神祕亂入】狗斯拉！！' : `【${nextStage.name}】BOSS ${nextStage.boss.name}`;
           const tierBanner = `<div class="sprint-tier-badge ${sprintTier.cls}">${pxIcon(sprintTier.icon)} <span>${sprintTier.reason} → ${sprintTier.title}！</span></div>`;
           openModal(`${pxIcon('fire')} 無盡連勝第 ${G.endlessStreak} 隻 BOSS！`, `
             ${tierBanner}
@@ -7127,7 +7127,7 @@
           saveRecords(G.records);
           pushScoreToCloud(false);
           const godzillaNote = G.records.clearCount === 2
-            ? `<div style="margin:8px 0;padding:8px 10px;background:#102a38;border:3px solid #00e5ff;color:#63f5ff;font-size:12px;font-weight:900;">${pxIcon('fire')} 傳說神祕角色解鎖！！完成 2 次全通關，【哥斯拉】已加入你的遛狗行列（能力：破壞一切）！</div>`
+            ? `<div style="margin:8px 0;padding:8px 10px;background:#102a38;border:3px solid #00e5ff;color:#63f5ff;font-size:12px;font-weight:900;">${pxIcon('fire')} 傳說神祕角色解鎖！！完成 2 次全通關，【狗斯拉】已加入你的遛狗行列（能力：破壞一切）！</div>`
             : (G.records.clearCount === 1
               ? `<div style="margin:8px 0;padding:7px 9px;background:#1b1f33;border:2px solid var(--gold);color:var(--gold-light);font-size:12px;">全通關次數：<b>1 / 2</b>——再通關 1 次即可解鎖傳說神祕角色【？？？】！</div>`
               : `<div style="margin:6px 0;font-size:11px;color:#63f5ff;">累積全通關次數：<b>${G.records.clearCount} 次</b></div>`);
@@ -7696,7 +7696,7 @@
       for (let s = 1; s <= 7; s++) {
         assert(`Stage ${s} Easter Egg renders SVG`, buildStageEasterEggSvg(s).svg.includes('<svg'));
       }
-      assert('Stage 1 Easter Egg is Godzilla', buildStageEasterEggSvg(1).name === '哥斯拉');
+      assert('Stage 1 Easter Egg is Godzilla', buildStageEasterEggSvg(1).name === '狗斯拉');
       assert('All player dogs have funny VS quotes', PLAYER_DOGS.every(d => Array.isArray(d.vsQuotes) && d.vsQuotes.length >= 3));
       assert('Enemy full-body SVG renders for all bosses & cats', STAGES.every(st => buildEnemyFullBodySvg(st.boss.style, st.boss.palette, 0).includes('<svg')));
       assert('All 7 bosses have funny defeat quotes', STAGES.every(st => typeof st.boss.defeatQuote === 'string' && st.boss.defeatQuote.length > 5));
