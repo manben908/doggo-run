@@ -3678,6 +3678,32 @@
         147, 294, 131, 262, 117, 233, 110, 220, 117, 233, 131, 262, 110, 220, 110, 220
       ],
 
+      // 64-step (4x extended!) Heavy 64-bit Kaiju Attack March — Exclusive Godzilla Theme!
+      godzillaLead: [
+        // A: Iconic stomping chromatic kaiju march (C-minor / Phrygian brass)
+        523, 466, 415, 0, 523, 466, 415, 0, 523, 466, 415, 392, 415, 466, 523, 0,
+        // A': Heavy ascending atomic warning
+        622, 587, 523, 0, 622, 587, 523, 0, 698, 622, 587, 523, 587, 622, 698, 0,
+        // B: Driving heroic brass attack (Ab - Bb - C power fanfare)
+        831, 0, 784, 698, 622, 698, 784, 831, 932, 0, 831, 784, 698, 784, 831, 932,
+        // C: Atomic breath climax & pounding kaiju turnaround
+        1046, 932, 831, 784, 698, 622, 587, 523, 587, 622, 698, 784, 831, 932, 1046, 0
+      ],
+      godzillaHarmony: [
+        // Rich 64-bit brass fifth/third power-chord layer
+        311, 277, 247, 0, 311, 277, 247, 0, 311, 277, 247, 233, 247, 277, 311, 0,
+        392, 349, 311, 0, 392, 349, 311, 0, 415, 392, 349, 311, 349, 392, 415, 0,
+        523, 0, 466, 415, 392, 415, 466, 523, 587, 0, 523, 466, 415, 466, 523, 587,
+        622, 587, 523, 466, 415, 392, 349, 311, 349, 392, 415, 466, 523, 587, 622, 0
+      ],
+      godzillaBass: [
+        // Earth-shaking kaiju stomp sub-bass
+        131, 131, 196, 131, 131, 131, 156, 131, 131, 196, 156, 147, 131, 147, 156, 196,
+        156, 156, 233, 156, 156, 156, 196, 156, 175, 175, 262, 175, 196, 196, 247, 196,
+        104, 208, 104, 208, 117, 233, 117, 233, 131, 262, 131, 262, 147, 294, 147, 294,
+        131, 196, 117, 175, 104, 156, 98, 147, 104, 156, 117, 175, 131, 196, 131, 98
+      ],
+
       setSemitones(n) {
         this.semitones = Math.max(0, Number(n) || 0);
       },
@@ -3686,26 +3712,34 @@
       },
       play(trackName, semitones) {
         const nextSemi = semitones !== undefined ? Math.max(0, Number(semitones) || 0) : this.semitones;
-        // Seamless playback across consecutive minion battles: keep playing without restarting if same track & key!
+        // Seamless playback across consecutive battles: keep playing without restarting if same track & key!
         if (this.timer && this.track === trackName && this.semitones === nextSemi) return;
         this.track = trackName;
         this.semitones = nextSemi;
         if (!this.enabled) { this.stopTimer(); return; }
         this.stopTimer();
         this.step = 0;
-        const stepMs = trackName === 'boss' ? 195 : 225;
+        const stepMs = trackName === 'godzilla' ? 182 : (trackName === 'boss' ? 195 : 225);
         this.timer = setInterval(() => {
           if (!this.enabled || typeof document === 'undefined' || document.visibilityState !== 'visible') return;
           SFX.init();
           if (!SFX.ctx) return;
-          const leadArr = this.track === 'boss' ? this.bossLead : this.walkLead;
-          const bassArr = this.track === 'boss' ? this.bossBass : this.walkBass;
+          const isGz = this.track === 'godzilla';
+          const leadArr = isGz ? this.godzillaLead : (this.track === 'boss' ? this.bossLead : this.walkLead);
+          const bassArr = isGz ? this.godzillaBass : (this.track === 'boss' ? this.bossBass : this.walkBass);
           const i = this.step % leadArr.length;
           const mult = this.pitchMult();
           const lf = leadArr[i] * mult;
           const bf = bassArr[i] * mult;
-          if (lf > 0) this.playNote(lf, stepMs * 0.00078, 'square', 0.028);
-          if (bf > 0) this.playNote(bf, stepMs * 0.00085, 'triangle', 0.042);
+          if (isGz) {
+            const hf = this.godzillaHarmony[i] * mult;
+            if (lf > 0) this.playNote(lf, stepMs * 0.00084, 'sawtooth', 0.032);
+            if (hf > 0) this.playNote(hf, stepMs * 0.00080, 'square', 0.018);
+            if (bf > 0) this.playNote(bf, stepMs * 0.00092, 'triangle', 0.056);
+          } else {
+            if (lf > 0) this.playNote(lf, stepMs * 0.00078, 'square', 0.028);
+            if (bf > 0) this.playNote(bf, stepMs * 0.00085, 'triangle', 0.042);
+          }
           this.step++;
         }, stepMs);
       },
@@ -3732,7 +3766,10 @@
     function toggleBgm() {
       BGM.enabled = !BGM.enabled;
       document.getElementById('btnBgm').innerHTML = pxIcon(BGM.enabled ? 'music' : 'soundOff');
-      if (BGM.enabled && G.match) BGM.play(G.isBossBattle ? 'boss' : 'walk');
+      if (BGM.enabled && G.match) {
+        const trk = G.selectedDogId === 'secret_godzilla' ? 'godzilla' : (G.isBossBattle ? 'boss' : 'walk');
+        BGM.play(trk);
+      }
       else BGM.stopTimer();
       showToast(BGM.enabled ? '已開啟 8-bit 復古 BGM' : '已關閉背景音樂', 1400);
     }
@@ -5754,8 +5791,9 @@
       applyStageTheme(stageObj);
       renderBattle();
 
-      // Switch 8-bit BGM automatically (+1 semitone per stage cleared; +1 per Endless streak up to +8!)
-      BGM.play(isBoss ? 'boss' : 'walk', G.endlessMode ? Math.min(G.endlessStreak, 8) : G.stageIdx);
+      // Switch BGM automatically (Godzilla plays its exclusive 64-bit Kaiju March across minions & BOSSes, transposing +1 semitone per stage!)
+      const bgmTrack = godzillaNullify ? 'godzilla' : (isBoss ? 'boss' : 'walk');
+      BGM.play(bgmTrack, G.endlessMode ? Math.min(G.endlessStreak, 8) : G.stageIdx);
 
       const afterIntro = () => {
         showVsBattleIntro(
@@ -7207,7 +7245,7 @@
       PVP.appliedSeq = 0; PVP.appliedSeqSet = new Set(); PVP.pendingSeq = -1; PVP.actionQueue = [];
 
       applyStageTheme(data.level === 2 ? STAGES[1] : STAGES[0]);
-      BGM.play('boss', 0);
+      BGM.play(G.selectedDogId === 'secret_godzilla' ? 'godzilla' : 'boss', 0);
       showScreen('battleScreen');
       renderBattle();
       const meSeat = G.match.seats[mySeatIdx()];
